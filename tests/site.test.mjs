@@ -118,6 +118,13 @@ test('install guide describes the v0.3 in-app cleanup download, not manual Impor
   assert.doesNotMatch(cleanup, /Import model|v0\.2|upcoming|in development/i);
   assert.match(cleanup, /Clean up transcripts locally/);
   assert.match(cleanup, /not required for dictation/);
+  assert.match(cleanup, /Qwen3 4B/);
+  assert.match(cleanup, /2\.5 GB/);
+  assert.match(cleanup, /off by default/);
+  assert.match(cleanup, /Mac only/);
+  assert.match(cleanup, /about 4 GB of memory/);
+  assert.match(cleanup, /first cleanup after launch takes longer/);
+  assert.match(cleanup, /still uses the Qwen3 0\.6B model unless you turn this on/);
 });
 
 test('v0.6 release notes cover merged changes and sit above v0.5', () => {

@@ -123,6 +123,7 @@
           <p>This separate model fixes punctuation and drops filler words. It is <b>not required for dictation</b>. Cleanup is experimental; check the result before using it.</p>
           <ol><li>In Settings, find <b>Cleanup model</b> and choose <b>Download (397 MB)</b>. Voxloom verifies the pinned Qwen3 0.6B Q4_K_M model&rsquo;s size and SHA-256 before use.</li>
             <li>Wait for the download to finish. You can see its progress or choose <b>Cancel</b> to stop it.</li><li>Enable <b>Clean up transcripts locally</b>.</li></ol>
+          <p>In Settings you can also download an optional larger cleanup model, <b>Qwen3 4B</b> (2.5 GB). It is off by default and is available on Mac only. It uses about 4 GB of memory while it runs, and the first cleanup after launch takes longer than later ones. Voxloom still uses the Qwen3 0.6B model unless you turn this on.</p>
           <p>Models download from Hugging Face only when you start them. Transcription and cleanup run on your Mac; your dictation is not sent to the model host. If cleanup fails its checks, Voxloom uses the uncleaned transcript.</p>
         </section>
       </div>
