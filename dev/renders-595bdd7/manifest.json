@@ -1,0 +1,39 @@
+{
+  "head": "595bdd713e9483ebbbafba4211254ff3bbbce2ea",
+  "generated": "2026-12-01T22:34:09.665Z",
+  "note": "Changed page only (download.html) at head 595bdd7. 1440 desktop and 390 mobile, dark and light, reduced motion, DPR 2.",
+  "log": [
+    {
+      "file": "download-desktop-dark-full.png",
+      "fold": "download-desktop-dark-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 3492,
+      "overflow": false
+    },
+    {
+      "file": "download-mobile-dark-full.png",
+      "fold": "download-mobile-dark-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 5753,
+      "overflow": false
+    },
+    {
+      "file": "download-desktop-light-full.png",
+      "fold": "download-desktop-light-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 3492,
+      "overflow": false
+    },
+    {
+      "file": "download-mobile-light-full.png",
+      "fold": "download-mobile-light-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 5753,
+      "overflow": false
+    }
+  ]
+}
