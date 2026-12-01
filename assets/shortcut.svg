@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 254">
+  <!-- Two registered layers let the page depress just the caps. Coordinates are
+       in the same projected keyboard plane, rotated around the same point. -->
+  <defs>
+    <linearGradient id="rail" x2=".1" y2="1"><stop stop-color="#808783"/><stop offset=".1" stop-color="#434945"/><stop offset=".66" stop-color="#272c29"/><stop offset="1" stop-color="#111412"/></linearGradient>
+    <linearGradient id="metal" x2="1" y2=".4"><stop stop-color="#686f6b"/><stop offset=".16" stop-color="#333935"/><stop offset=".74" stop-color="#4b524d"/><stop offset="1" stop-color="#757d77"/></linearGradient>
+    <linearGradient id="ivory-skirt" x2=".75" y2="1"><stop stop-color="#979e98"/><stop offset=".42" stop-color="#868e87"/><stop offset=".65" stop-color="#b4bab2"/><stop offset=".96" stop-color="#899188"/><stop offset="1" stop-color="#646d64"/></linearGradient>
+    <linearGradient id="ivory" x2=".25" y2="1"><stop stop-color="#fafbf7"/><stop offset=".4" stop-color="#e6eae1"/><stop offset="1" stop-color="#cdd3c9"/></linearGradient>
+    <linearGradient id="lime-skirt" x2=".7" y2="1"><stop stop-color="#628226"/><stop offset=".5" stop-color="#739e25"/><stop offset=".74" stop-color="#9dd239"/><stop offset="1" stop-color="#506f1e"/></linearGradient>
+    <linearGradient id="lime" x2=".45" y2="1"><stop stop-color="#dcffa2"/><stop offset=".42" stop-color="#c3ff5b"/><stop offset="1" stop-color="#a7e43b"/></linearGradient>
+    <pattern id="brushing" width="3" height="4" patternUnits="userSpaceOnUse"><path d="M0 .5h3" stroke="#fff" stroke-opacity=".09" stroke-width=".6"/></pattern>
+    <g id="screw"><circle r="4.7" fill="#212722" stroke="#9ea79e" stroke-width=".7"/><path d="m-2.1 1.5 4.2-3" stroke="#0c100d" stroke-width="1.7"/></g>
+    <g id="modifier">
+      <path d="M13 0h81q9 0 11 10l6 77q1 12-11 13H10Q-1 100 0 87l4-76Q5 0 13 0Z" fill="url(#ivory-skirt)" stroke="#40473e" stroke-width="1.4"/>
+      <rect x="6" y="-4" width="96" height="78" rx="9" fill="url(#ivory)" stroke="#faffef" stroke-width="1.4"/>
+      <path d="M14 76h79q8 0 10-8" fill="none" stroke="#e3e8db" stroke-opacity=".6"/>
+    </g>
+  </defs>
+  <symbol id="chassis" viewBox="0 0 640 254">
+    <g transform="rotate(-12 320 126) translate(19 88) skewX(20) scale(1 .79)">
+      <rect x="-2" y="13" width="557" height="127" rx="17" fill="url(#rail)" stroke="#454d46"/>
+      <rect x="-2" width="557" height="126" rx="17" fill="url(#metal)" stroke="#9ca59d"/>
+      <rect x="-2" width="557" height="126" rx="17" fill="url(#brushing)"/>
+      <rect x="12" y="10" width="529" height="104" rx="10" fill="#0d100e" stroke="#868f86" stroke-width="1.4"/>
+      <use href="#screw" x="7" y="13"/><use href="#screw" x="546" y="13"/><use href="#screw" x="7" y="113"/><use href="#screw" x="546" y="113"/>
+      <path d="M18 129h510" fill="none" stroke="#aeb8ad" stroke-opacity=".38"/>
+      <rect x="493" y="129" width="21" height="2.4" rx="1" fill="#3cf0ff"/>
+    </g>
+  </symbol>
+  <symbol id="keycaps" viewBox="0 0 640 254">
+    <g transform="rotate(-12 320 126) translate(31 63) skewX(20) scale(1 .92)" font-family="Helvetica Neue,Arial,sans-serif" fill="#20251e">
+      <g transform="translate(0 0)"><use href="#modifier"/><path d="m22 28 8-11 9 11" stroke="currentColor" stroke-width="3.5" fill="none" color="#262b24"/><text x="18" y="61" font-size="16">control</text></g>
+      <g transform="translate(118 0)"><use href="#modifier"/><path d="m20 25 11-12 11 12h-6v8H26v-8Z" fill="none" stroke="#262b24" stroke-width="2.5" stroke-linejoin="round"/><text x="18" y="61" font-size="16">shift</text></g>
+      <g transform="translate(236 0)">
+        <path d="M13 0h265q10 0 12 10l6 77q1 12-11 13H10Q-1 100 0 87l4-76Q5 0 13 0Z" fill="url(#lime-skirt)" stroke="#526c2a" stroke-width="1.4"/>
+        <rect x="6" y="-4" width="281" height="78" rx="10" fill="url(#lime)" stroke="#e1ffb0" stroke-width="1.6"/>
+        <path d="M15 76h261q9 0 12-9" stroke="#c8f782" stroke-opacity=".75" fill="none"/>
+        <text x="22" y="60" font-size="22" font-weight="500">space</text>
+        <path d="M226 24v7m7-13v19m7-26v33m7-28v23m7-18v13m7-11v8" stroke="#30451c" stroke-width="3.8" stroke-linecap="round"/>
+      </g>
+    </g>
+  </symbol>
+</svg>

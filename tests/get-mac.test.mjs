@@ -19,6 +19,14 @@ test('DMG buttons on the homepage and download page go through get-mac.html', ()
   for (const html of [home, download]) assert.ok(!html.includes(`href="${dmg}"`));
 });
 
+test('the privacy preview submits no settings and offers a counted download', () => {
+  const privacy = read('privacy.html');
+  const main = privacy.match(/<main\b[\s\S]*?<\/main>/)?.[0];
+  assert.match(main, /href="get-mac\.html"/);
+  assert.doesNotMatch(main, /<form\b|\bformaction=/i);
+  assert.doesNotMatch(privacy, /<script\b|href="[^"]+\.dmg"/i);
+});
+
 test('secondary release links stay direct to GitHub', () => {
   const download = read('download.html');
   for (const url of [`${repo}/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.app.zip`, `${repo}/releases/download/v0.5.0/SHA256SUMS`, `${repo}/releases/tag/v0.5.0`]) {
@@ -34,8 +42,9 @@ test('get-mac.html targets the v0.5.0 DMG in its fallback link and no-JS refresh
   assert.equal(count(page, 'releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.dmg'), 2);
   assert.doesNotMatch(page, /v0\.[0-46-9]\.\d|Voxloom_0\.[0-46-9]/);
   assert.match(page, /Your download is starting…/);
-  assert.match(page, /<p class="ph">Download didn&rsquo;t start\?<\/p>\n  <div class="row"><a class="btn ghost" id="dmg-link"/);
-  assert.match(page, /<a href="download.html" aria-current="page">Download<\/a>/);
+  assert.match(page, /Didn&rsquo;t start\?<\/span>\s*<a class="btn ghost" id="dmg-link"[^>]*>Retry download<\/a>/);
+  assert.match(page, /<a href="download.html" aria-current="page">Install guide<\/a>/);
+  assert.doesNotMatch(page, /href="get-mac\.html"/, 'get-mac must not link to itself');
   assert.ok(page.includes('href="download.html#inst-h"'));
 });
 
@@ -50,6 +59,14 @@ test('get-mac.html is noindex, ships one inline script and no tracking of its ow
   assert.match(js, /setTimeout\(start, 3000\)/, 'download must not wait on a hung analytics script');
   assert.doesNotMatch(js, /cookie|localStorage|sessionStorage|fetch|sendBeacon|XMLHttpRequest|_vercel|window\.va/);
   assert.doesNotMatch(page, /<iframe|<img\b/);
+});
+
+test('install guide and download handoff have a local, non-submitting practice field', () => {
+  for (const html of [read('download.html'), page]) {
+    assert.match(html, /<label for="voice-proof">Your dictation<\/label>/);
+    assert.match(html, /<textarea id="voice-proof"[^>]+><\/textarea>/);
+    assert.doesNotMatch(html, /<form\b|\bformaction=|\boninput=/i);
+  }
 });
 
 test('no sitemap or robots file lists get-mac.html', () => {

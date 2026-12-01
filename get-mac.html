@@ -27,39 +27,91 @@
   <meta name="twitter:description" content="Your Voxloom v0.5.0 for macOS download is starting. Includes a manual download link and the first install steps.">
   <meta name="twitter:image" content="https://voxloom.app/assets/og.png">
   <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="install.css">
   <noscript><meta http-equiv="refresh" content="1;url=https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.dmg"></noscript>
 </head>
-<body>
+<body class="studio-top">
 <a class="skip" href="#main">Skip to content</a>
 <nav class="wrap nav" aria-label="Main">
   <a class="logo" href="./">Voxloom<em>.</em></a>
   <span class="links">
-    <a href="download.html" aria-current="page">Download</a>
+    <a href="download.html" aria-current="page">Install guide</a>
     <a href="privacy.html">Privacy</a>
     <a href="changelog.html">Changelog</a>
     <a href="https://github.com/voxloom-app/voxloom">GitHub</a>
   </span>
 </nav>
-<main id="main" class="wrap doc">
-  <span class="badge">Free &amp; open source</span> <span class="badge beta">Beta</span>
-  <h1 class="h">Your download is starting…</h1>
-  <p class="lead">Voxloom v0.5.0 for macOS should start downloading from GitHub Releases in a moment, as <code>Voxloom_0.5.0_macos_universal.dmg</code>.</p>
-  <p class="ph">Download didn&rsquo;t start?</p>
-  <div class="row"><a class="btn ghost" id="dmg-link" href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.dmg">Download v0.5.0 (.dmg)</a></div>
-  <p class="ph">Also on the release: <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.app.zip">zipped .app</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/voxloom-app/voxloom/releases/tag/v0.5.0">release page</a></p>
-  <section class="card" aria-labelledby="next-steps-h">
-    <small>SETUP</small><h2 class="h3" id="next-steps-h">Next steps</h2>
-    <ol>
-      <li>Open the <code>.dmg</code> and drag <b>Voxloom</b> to Applications.</li>
-      <li>Open Voxloom from Applications.</li>
-      <li>Follow the guided setup: grant the Microphone and Accessibility permissions, download a speech model (the model is not bundled; Whisper Base English, about 148 MB, is recommended, and nothing downloads until you start it), choose your shortcut and try dictating twice.</li>
-      <li>Afterwards, hold <b>Control + Shift + Space</b> (the default, changeable in Settings), speak, release.</li>
-    </ol>
-    <p class="ph">The install guide covers checksums, each macOS permission and the optional local cleanup model.</p>
-    <div class="row">
-      <a class="btn ghost" href="download.html#inst-h">Full install guide</a>
+<main id="main" class="manual handoff-guide">
+  <section class="studio-band" aria-labelledby="next-steps-h">
+    <div class="wrap studio-in">
+      <div class="file-receipt">
+        <div><strong>Your download is starting…</strong><code>Voxloom_0.5.0_macos_universal.dmg</code></div>
+        <div class="file-retry"><span>Didn&rsquo;t start?</span> <a class="btn ghost" id="dmg-link" href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.dmg">Retry download</a></div>
+        <a class="phone-link" href="mailto:?subject=Voxloom%20for%20Mac&amp;body=Install%20Voxloom%20and%20try%20the%20sound%20check%3A%20https%3A%2F%2Fvoxloom.app%2Fdownload.html">On your phone? Email yourself the Mac guide</a>
+      </div>
+      <header class="g-copy">
+        <p class="edition"><span class="level-mark" aria-hidden="true"></span>Mac download · Beta · expect rough edges</p>
+        <h1 id="next-steps-h">Next: four steps,<br><em>then say it.</em></h1>
+      </header>
+      <div class="g-decision">
+        <p class="pitch">When the download finishes, open the .dmg and follow the four steps below. Once Voxloom is in Applications, its guided setup walks you through the rest.</p>
+        <a class="setup-jump" href="download.html#inst-h">Full install guide <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
+    <section class="wrap reel" aria-labelledby="inst-h">
+      <header class="reel-head"><h2 id="inst-h">Your first run</h2><span class="edition">Illustration · not app screenshots</span><label class="reel-pause"><input type="checkbox" id="reel-pause"><span class="pause-icon" aria-hidden="true"></span>Pause</label></header>
+      <ol class="frames">
+        <li class="frame" style="--k:0">
+          <div class="art a-drag" aria-hidden="true"><span class="art-bar">Disk image</span><span class="app-ico"></span><span class="ico-label l-app">Voxloom</span><span class="drag-arc"></span><span class="folder"><span class="tick"></span></span><span class="ico-label l-dest">Applications</span><span class="drag-ghost"></span></div>
+          <span class="step-no">01</span><h3>Drag it to Applications.</h3>
+          <p>Open the <b>.dmg</b> and drag <b>Voxloom</b> to Applications. Open it from there to start guided setup.</p>
+          <a href="download.html#files-h">Verify the file (optional)</a>
+        </li>
+        <li class="frame" style="--k:1">
+          <div class="art a-perm" aria-hidden="true"><span class="art-bar">Permissions</span><span class="perm p1"><span class="pi pi-mic"></span>Microphone<span class="sw"></span></span><span class="perm p2"><span class="pi pi-ax"></span>Accessibility<span class="sw"></span></span><span class="perm-note">Input Monitoring · not needed</span><span class="pointer"></span></div>
+          <span class="step-no">02</span><h3>Allow two permissions.</h3>
+          <p><b>Microphone</b> so Voxloom can hear you, <b>Accessibility</b> so it can put text in the focused field. No Input Monitoring.</p>
+          <a href="download.html#perm-h">Where to find both settings</a>
+        </li>
+        <li class="frame" style="--k:2">
+          <div class="art a-model" aria-hidden="true"><span class="art-bar">Speech model</span><span class="opt o1"><span class="radio"></span>Base English<span class="sz">~148 MB</span></span><span class="fill"><span></span></span><span class="opt o2"><span class="radio"></span>Tiny English<span class="sz">~78 MB</span></span><span class="ok">Works offline</span></div>
+          <span class="step-no">03</span><h3>Pick a speech model.</h3>
+          <p><b>Whisper Base English</b> (~148&nbsp;MB, recommended) or Tiny English (~78&nbsp;MB). You start the download; after that, dictation works offline.</p>
+          <a href="download.html#req-h">What you&rsquo;ll need</a>
+        </li>
+        <li class="frame" style="--k:3">
+          <div class="art a-say" aria-hidden="true"><span class="art-bar">Your app</span><span class="say-field"><span class="ln" style="--L:17"><span class="w" style="--c:0"><i data-l="T"></i><i data-l="e"></i><i data-l="s"></i><i data-l="t"></i><i data-l="i"></i><i data-l="n"></i><i data-l="g"></i><i data-l=","></i></span> <span class="w" style="--c:9"><i data-l="o"></i><i data-l="n"></i><i data-l="e"></i></span> <span class="w" style="--c:13"><i data-l="t"></i><i data-l="w"></i><i data-l="o"></i><i data-l="."></i></span></span><span class="caret"></span></span><span class="hud"><span class="wave"></span><span class="st"><span class="h-l">Listening</span><span class="h-t">Transcribing on your Mac</span></span></span><span class="keys"><span class="k">&#8963;</span><span class="k">&#8679;</span><span class="k k-sp">Space</span></span></div>
+          <span class="step-no">04</span><h3>Hold the keys. Talk.</h3>
+          <p>Hold <kbd>Control</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>, speak, release. Your words land at the cursor; you press Send.</p>
+          <a href="#practice-h">Then try it on this page <span aria-hidden="true">↓</span></a>
+        </li>
+      </ol>
+    </section>
   </section>
+  <div class="paper">
+    <div class="wrap tryout">
+      <div class="tryout-copy">
+        <p class="imprint-name">After setup</p>
+        <p class="tryout-lead">Say the line. <em>Watch it land.</em></p>
+        <p>Guided setup lets you pick your shortcut and practice hold-to-talk and hands-free dictation. Then try it here: this field takes your first sentence and sends nothing.</p>
+      </div>
+      <section class="sound-desk" aria-labelledby="practice-h">
+        <header class="desk-head"><h2 id="practice-h">Sound check</h2><span>After setup</span></header>
+        <div class="cue-slip"><small>01 <i>/</i> Say this line</small><p>Testing,<br><em>one two.</em></p></div>
+        <div class="desk-keys"><kbd>Control</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd><span>Default shortcut</span></div>
+        <p class="desk-help" id="proof-help">With Voxloom running, click in the field. Hold your shortcut, say the line, then release.</p>
+        <div class="proof-field"><label for="voice-proof">Your dictation</label>
+          <textarea id="voice-proof" rows="2" placeholder="Your words land here…" aria-describedby="proof-help proof-note" spellcheck="false" autocomplete="off"></textarea>
+          <span class="field-state" aria-hidden="true"><span>Empty</span><i>Has text</i></span>
+        </div>
+        <p class="desk-note" id="proof-note">No website mic access. This field has no Send button.</p>
+        <details class="desk-fix"><summary>No text after release?</summary><p>If Voxloom shows <strong>Copied</strong>, click in the field and press ⌘V to paste. Otherwise, check the <a href="download.html#perm-h">two permission settings</a>.</p></details>
+      </section>
+    </div>
+    <div class="wrap">
+      <aside class="release-links" aria-label="Release details"><b>GitHub Releases</b><span>v0.5.0 · Beta · expect rough edges</span><div><a href="https://github.com/voxloom-app/voxloom/releases/tag/v0.5.0">Release page</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.app.zip">zipped .app</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/SHA256SUMS">SHA256SUMS</a></div></aside>
+    </div>
+  </div>
 </main>
 <footer class="wrap">
   <span class="up">Voxloom</span>

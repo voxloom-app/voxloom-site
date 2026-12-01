@@ -1,20 +1,26 @@
 /* Shared styles: reset, layout, nav, buttons, footer, doc pages. */
+:root{color-scheme:dark}
 *{box-sizing:border-box;margin:0}
-body{font:17px/1.5 "Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;background:#07070b;color:#ececf1}
+html{scroll-padding-top:96px}
+body{font:17px/1.5 "Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;background:#07070b;color:#ececf1;-webkit-font-smoothing:antialiased}
 p{color:#a1a1ad}
 a:focus-visible{outline:2px solid #3cf0ff;outline-offset:3px;border-radius:4px}
 .skip{position:absolute;left:-9999px;top:8px;background:#b6ff3c;color:#07070b;padding:8px 14px;border-radius:8px;font-weight:700}
-.skip:focus{left:8px;z-index:10}
+.skip:focus{left:8px;z-index:100}
 .wrap{max-width:1200px;margin:auto;padding:0 28px}
 
-/* Nav */
-.nav{display:flex;justify-content:space-between;align-items:center;height:76px}
-.logo{font-weight:900;color:#ececf1;text-decoration:none}
+/* Nav: full-bleed bar, content aligned to .wrap (1144px). Sticky on wide screens. */
+.nav{max-width:none;display:flex;align-items:center;gap:28px;height:72px;padding-inline:max(28px,calc((100% - 1144px) / 2));position:sticky;top:0;z-index:20;background:#07070b;border-bottom:1px solid rgba(255,255,255,.06);view-transition-name:site-nav}
+.logo{display:inline-flex;align-items:center;margin-right:auto;font-weight:900;color:#ececf1;text-decoration:none}
+.logo::before{content:"";width:26px;height:26px;margin-right:10px;background:url(favicon.svg) center/contain no-repeat;flex:none}
 .logo em{font-style:normal;color:#b6ff3c}
 .logo,.up{text-transform:uppercase;letter-spacing:.12em}
-.nav .links{display:flex;gap:22px;font-size:15px}
+.nav .links{display:flex;gap:24px;font-size:15px}
 .nav .links a{color:#a1a1ad;text-decoration:none}
 .nav .links a:hover,.nav .links a[aria-current]{color:#b6ff3c}
+.nav .get{display:inline-flex;align-items:center;gap:8px;background:#151916;color:#dbe2da;border:1px solid #535c54;font-size:14px;font-weight:700;text-decoration:none;padding:8px 15px;border-radius:8px;transition:transform .2s ease,background-color .2s ease}
+.nav .get::before{content:"";width:10px;height:12px;background:currentColor;clip-path:polygon(35% 0,65% 0,65% 45%,100% 45%,50% 85%,0 45%,35% 45%);flex:none}
+.nav .get:hover{color:#07070b;background:#b6ff3c;transform:translateY(-1px)}
 
 /* Text accents */
 .g{background:linear-gradient(90deg,#b6ff3c,#3cf0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -22,19 +28,23 @@ a:focus-visible{outline:2px solid #3cf0ff;outline-offset:3px;border-radius:4px}
 /* Placeholder labels. #8b8b98 on #07070b is ~5.9:1 (WCAG AA). */
 .ph{font:13px/1.7 ui-monospace,Menlo,monospace;color:#8b8b98}
 .ph a{padding:6px 0}
-small{font:12px ui-monospace,monospace;color:#b6ff3c;letter-spacing:.1em}
+small{font:12px ui-monospace,Menlo,monospace;color:#b6ff3c;letter-spacing:.1em}
 h3{font-size:24px;margin:12px 0 8px;letter-spacing:-.01em}
 .lead{font-size:20px;color:#a1a1ad;max-width:520px;margin:28px 0 36px}
 
 /* Buttons */
 .row{display:flex;gap:12px;flex-wrap:wrap}
 .row.c{justify-content:center}
-.btn{display:inline-block;background:#b6ff3c;color:#07070b;font-weight:800;text-decoration:none;padding:16px 28px;border-radius:10px}
+.btn{display:inline-block;background:#b6ff3c;color:#07070b;font-weight:800;text-decoration:none;padding:16px 28px;border-radius:10px;transition:transform .2s ease,background-color .2s ease,border-color .2s ease}
+.btn:hover{background:#c8ff6e;transform:translateY(-2px)}
 .btn.ghost{background:none;color:#ececf1;border:1px solid #4a4a5a;padding:15px 26px}
+.btn.ghost:hover{border-color:#b6ff3c;color:#fff}
+.btn:active,.nav .get:active{transform:translateY(0)}
 
 /* Footer */
 footer{display:flex;gap:24px;padding:28px;border-top:1px solid #1c1c26;font-size:13px;color:#8b8b98}
-footer a{color:inherit}
+footer.wrap{padding-block:23px}
+footer a{color:inherit;text-underline-offset:3px}
 
 /* Doc pages (download, privacy, changelog) */
 .doc{max-width:820px;padding-top:48px;padding-bottom:100px}
@@ -49,11 +59,14 @@ code{font:14px ui-monospace,Menlo,monospace;color:#a1a1ad}
 .doc code,.card code{color:#3cf0ff}
 
 @media(max-width:860px){footer{flex-wrap:wrap}}
-@media(max-width:600px){
-  .nav{height:auto;padding-top:16px;padding-bottom:12px;flex-direction:column;align-items:flex-start;gap:10px}
-  .nav .links{gap:16px;font-size:14px;flex-wrap:wrap}
-  .card{padding:20px}
+@media(max-width:860px){.nav .links{gap:18px}}
+/* Use two rows before the full nav's intrinsic widths exceed the viewport. */
+@media(max-width:759px){
+  .nav{position:static;height:auto;flex-wrap:wrap;row-gap:5px;column-gap:16px;padding:10px 20px 7px;background:#07070b;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .nav .links{order:3;width:100%;gap:18px;font-size:14px;flex-wrap:wrap}
+  .nav .links a{padding:3px 0}
 }
+@media(max-width:600px){.card{padding:20px}}
 .h3{font-size:24px;margin:12px 0 8px;letter-spacing:-.01em}
 .badge.beta{color:#07070b;background:#b6ff3c;border-color:#b6ff3c}
 .card.note{border-color:rgba(182,255,60,.4)}
@@ -62,3 +75,43 @@ code{font:14px ui-monospace,Menlo,monospace;color:#a1a1ad}
 .card .row{margin-top:20px}
 .card li a{color:#b6ff3c}
 .ctas .ph a,.final .ph a{color:#b6ff3c}
+
+/* Frost & Mint: match the Mac's appearance unless a page opts out. */
+@media (prefers-color-scheme:light){
+  /* :where() keeps each selector's original specificity. */
+  :root:not(.dark){color-scheme:light}
+  :where(html:not(.dark)) body{background:#f7f9fb;color:#152219}
+  :where(html:not(.dark)) p,:where(html:not(.dark)) .lead,:where(html:not(.dark)) .card ul,:where(html:not(.dark)) .card ol,:where(html:not(.dark)) code{color:#46544b}
+  :where(html:not(.dark)) .nav{background:#f7f9fb;border-color:#d5dcd7}
+  :where(html:not(.dark)) .logo,:where(html:not(.dark)) .card b{color:#152219}
+  :where(html:not(.dark)) .logo em,:where(html:not(.dark)) .nav .links a:hover,:where(html:not(.dark)) .nav .links a[aria-current],:where(html:not(.dark)) small{color:#376b00}
+  :where(html:not(.dark)) .nav .links a,:where(html:not(.dark)) footer,:where(html:not(.dark)) .ph{color:#526157}
+  :where(html:not(.dark)) .nav .get,:where(html:not(.dark)) .btn.ghost{background:#fff;border-color:#829286;color:#243829}
+  :where(html:not(.dark)) .nav .get:hover,:where(html:not(.dark)) .btn.ghost:hover{color:#203711;background:#edf3e7;border-color:#548a00}
+  :where(html:not(.dark)) .btn{background:#213421;color:#f7f9fb}
+  :where(html:not(.dark)) .btn:hover{background:#304c2c}
+  :where(html:not(.dark)) .badge{background:#eef4e7;color:#376b00;border-color:#a6b99b}
+  :where(html:not(.dark)) .badge.beta{background:#dfedce;color:#254d03;border-color:#a6b99b}
+  :where(html:not(.dark)) .card{background:#fff;border-color:#d2dad5;border-radius:12px}
+  :where(html:not(.dark)) .card.note{border-color:#94aa85}
+  :where(html:not(.dark)) .card p a,:where(html:not(.dark)) .doc .ph a,:where(html:not(.dark)) .card li a,:where(html:not(.dark)) .card code,:where(html:not(.dark)) .doc code{color:#376b00}
+  :where(html:not(.dark)) footer{border-color:#c8d0cb}
+  :where(html:not(.dark)) a:focus-visible{outline-color:#376b00}
+  /* Pages that open on a dark studio band (body.studio-top) keep the bar above it dark. */
+  .studio-top .nav{background:#07070b;border-color:#ffffff10}
+  .studio-top .logo{color:#ececf1}
+  .studio-top .logo em,.studio-top .nav .links a:hover,.studio-top .nav .links a[aria-current]{color:#b6ff3c}
+  .studio-top .nav .links a{color:#a1a1ad}
+  .studio-top .nav .get{background:#151916;color:#dbe2da;border-color:#535c54}
+  .studio-top .nav .get:hover{color:#07070b;background:#b6ff3c;border-color:#b6ff3c}
+}
+.studio-top .nav a:focus-visible{outline-color:#3cf0ff}
+
+/* Smooth page-to-page navigation where supported; the nav bar stays put. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn,.nav .get{transition:none}
+  .btn:hover,.nav .get:hover{transform:none}
+}
