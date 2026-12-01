@@ -1,0 +1,71 @@
+{
+  "head": "7509accf9629c1bd1bb37aa9e452f60c8b7d25a1",
+  "generated": "2026-12-01T22:42:31.656Z",
+  "note": "Changed pages (privacy.html, changelog.html) at head 7509acc. 1440 desktop and 390 mobile, dark and light, reduced motion, DPR 2.",
+  "log": [
+    {
+      "file": "privacy-desktop-dark-full.png",
+      "fold": "privacy-desktop-dark-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 3819,
+      "overflow": false
+    },
+    {
+      "file": "changelog-desktop-dark-full.png",
+      "fold": "changelog-desktop-dark-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 5510,
+      "overflow": false
+    },
+    {
+      "file": "privacy-mobile-dark-full.png",
+      "fold": "privacy-mobile-dark-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 5630,
+      "overflow": false
+    },
+    {
+      "file": "changelog-mobile-dark-full.png",
+      "fold": "changelog-mobile-dark-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 9755,
+      "overflow": false
+    },
+    {
+      "file": "privacy-desktop-light-full.png",
+      "fold": "privacy-desktop-light-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 3819,
+      "overflow": false
+    },
+    {
+      "file": "changelog-desktop-light-full.png",
+      "fold": "changelog-desktop-light-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 5510,
+      "overflow": false
+    },
+    {
+      "file": "privacy-mobile-light-full.png",
+      "fold": "privacy-mobile-light-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 5630,
+      "overflow": false
+    },
+    {
+      "file": "changelog-mobile-light-full.png",
+      "fold": "changelog-mobile-light-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 9755,
+      "overflow": false
+    }
+  ]
+}
