@@ -71,13 +71,13 @@
             <div><dt>Clipboard (default)</dt><dd>Apps can read it</dd></div>
             <div><dt>History copy</dt><dd aria-live="polite"><span class="r-static">Your retention setting</span><span class="r-result r-off">No transcript kept</span><span class="r-result r-month">Kept for 30 days</span><span class="r-result r-manual">Kept until deleted</span></dd></div>
           </dl>
-          <p class="receipt-caveat">Saved history is unencrypted. Retention doesn&rsquo;t erase older backups.</p>
+          <p class="receipt-caveat">Saved history is encrypted on this Mac (Keychain item). Settings and dictionary words are not. Older history is encrypted the next time it&rsquo;s saved. Retention doesn&rsquo;t erase older backups.</p>
         </div>
         <figcaption>Illustration only · doesn&rsquo;t change your settings</figcaption>
       </figure>
 
       <div class="receipt-action">
-        <a class="btn" href="get-mac.html">Download v0.5.0 for macOS</a>
+        <a class="btn" href="get-mac.html">Download v0.6.0 for macOS</a>
         <p><b>Beta</b> · expect rough edges · <a href="#fine-h">Full privacy notes</a></p>
         <p>macOS 13.1+ · Apple silicon &amp; Intel</p>
       </div>
@@ -87,7 +87,7 @@
   <div class="privacy-paper"><div class="wrap">
   <section class="paste-brief" aria-labelledby="paste-brief-h">
     <div><p class="receipt-kicker">During delivery</p><h2 id="paste-brief-h">What about the clipboard?</h2></div>
-    <div><p>Even with History off, Voxloom pastes via your clipboard by default. Other apps can read the words there. Turn Clipboard fallback off to use Accessibility instead.</p>
+    <div><p>Even with History off, Voxloom pastes via your clipboard when it can. Other apps can read the words there. After about 1.5 seconds, your previous clipboard is restored.</p>
       <a href="#clip-h">Read the paste safeguards and limits <span aria-hidden="true">↓</span></a></div>
   </section>
   <details class="route-fold">
@@ -95,10 +95,6 @@
   <figure class="pmap" aria-labelledby="map-h">
     <div class="pm-top">
       <h2 id="map-h" class="pm-title">Where your words go</h2>
-      <fieldset class="pm-switch">
-        <legend>Clipboard fallback</legend>
-        <span class="pm-seg"><input type="radio" name="cf" id="cf-on" checked><label for="cf-on">On <i>default</i></label><input type="radio" name="cf" id="cf-off"><label for="cf-off">Off</label></span>
-      </fieldset>
     </div>
     <div class="pm-out">
       <p class="pm-zone">Off your Mac</p>
@@ -128,13 +124,9 @@
           <b>Local cleanup</b><span>Optional and experimental. Fixes punctuation, drops filler words.</span>
         </li>
         <li class="pm-node pm-deliver">
-          <span class="pm-d pm-d-on">
+          <span class="pm-d">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 3.5h6v2.5H9zM8.5 11h7m-7 3.5h5"/></svg>
             <b>Clipboard + &#8984;V</b><span>Your previous clipboard comes back after about 1.5&nbsp;s.</span><em class="pm-note">Other apps can read it meanwhile</em>
-          </span>
-          <span class="pm-d pm-d-off">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="m4.5 8.5 7.5 1.5 7.5-1.5M12 10v5m0 0-4 6.5m4-6.5 4 6.5"/></svg>
-            <b>Accessibility</b><span>Inserts the text and doesn&rsquo;t touch the clipboard.</span>
           </span>
         </li>
         <li class="pm-node pm-app">
@@ -144,12 +136,12 @@
         </li>
       </ol>
       <ul class="pm-disk" aria-label="Saved on this Mac">
-        <li><code>history.json</code><span>Transcript text, unencrypted. Kept by your retention setting: Off, 30 days or until deleted.</span></li>
+        <li><code>history.json</code><span>Transcript text, encrypted on this Mac (Keychain item). Settings and dictionary words are not encrypted. Kept by your retention setting: Off, 30 days or until deleted.</span></li>
         <li><code>dictionary.json</code> <code>settings.json</code><span>Your word dictionary and settings, stored locally.</span></li>
         <li class="pm-none"><b>Recorded audio</b><span>Isn&rsquo;t saved for later.</span></li>
       </ul>
     </div>
-    <figcaption>Diagram, not app UI. Flip Clipboard fallback to see the two delivery routes; the full privacy notes are below.</figcaption>
+    <figcaption>Diagram, not app UI. The full privacy notes are below.</figcaption>
   </figure>
   </details>
 
@@ -168,26 +160,25 @@
   </section>
   <section class="card" aria-labelledby="store-h"><small>STORAGE</small><h2 class="h3" id="store-h">What's saved, and where</h2>
     <ul>
-      <li><b>History</b>: raw and final transcript text, cleanup metadata, status, duration, model, timestamp and delivery outcome, saved as unencrypted JSON in <code>history.json</code> in the app's data folder on your Mac. Other processes running as your user, and backups of the folder, can read it.</li>
+      <li><b>History</b>: raw and final transcript text, cleanup metadata, status, duration, model, timestamp and delivery outcome, saved in <code>history.json</code> in the app's data folder on your Mac. Voxloom encrypts your history on this computer. macOS may ask you to allow Voxloom to use a Keychain item for that. Settings and your dictionary words are not encrypted. Older unencrypted history still opens, and is encrypted the next time it&rsquo;s saved.</li>
       <li><b>Transcript retention</b> setting: Off (no transcripts kept), 30 days, or until deleted.</li>
-      <li><b>Word dictionary</b>: <code>dictionary.json</code>. <b>Settings</b>: <code>settings.json</code>. Both are stored locally.</li>
+      <li><b>Word dictionary</b>: <code>dictionary.json</code>. <b>Settings</b>: <code>settings.json</code>. Both are stored locally and are not encrypted.</li>
       <li><b>Audio</b>: recorded audio isn't saved for later. Saved audio retention is not implemented.</li>
       <li><b>Backups</b>: upgrade or unreadable-file backups may contain older transcripts; retention never deletes those backups. See the <a href="https://github.com/voxloom-app/voxloom/blob/main/PRIVACY.md">app privacy documentation</a> for manual deletion details.</li>
     </ul>
   </section>
   <section class="card"><small>CLIPBOARD</small><h2 class="h3" id="clip-h">Copy fallback and paste</h2>
     <dl class="clip-list">
-      <div><dt>How it pastes</dt><dd>Clipboard fallback is on by default. With it on, Voxloom inserts your dictation by pasting it into the app that was in front when you finished speaking: it puts the transcript on the clipboard, presses ⌘V, and after about 1.5 seconds restores your previous clipboard unless you copied something in the meantime. If it can&rsquo;t paste safely, it copies the transcript so you can paste it yourself.</dd></div>
+      <div><dt>How it pastes</dt><dd>Voxloom inserts your dictation by pasting it into the app that was in front when you finished speaking: it puts the transcript on the clipboard, presses ⌘V, and after about 1.5 seconds restores your previous clipboard unless you copied something in the meantime. If it can&rsquo;t paste safely, it copies the transcript so you can paste it yourself. There is no setting to keep it off the clipboard.</dd></div>
       <div><dt>Who can read it</dt><dd>While the transcript is on the clipboard, other apps and clipboard managers can read it. Voxloom marks it Transient, Concealed and AutoGenerated and keeps it on this Mac only (no Universal Clipboard sync), but those markers are advisory and some clipboard managers may still record it. Your restored clipboard also stays on this Mac only.</dd></div>
-      <div><dt>Password fields</dt><dd>Voxloom doesn&rsquo;t paste into fields macOS marks as secure, but some password fields in browsers and other apps aren&rsquo;t marked secure, so Voxloom may paste into them. If you press ⌘V yourself during that 1.5 seconds, you paste the dictation.</dd></div>
+      <div><dt>Password fields</dt><dd>Voxloom doesn&rsquo;t paste into or copy for fields macOS marks as a password field, but some password fields in browsers and other apps aren&rsquo;t marked secure, so Voxloom may paste into them or copy for them. If you press ⌘V yourself during that 1.5 seconds, you paste the dictation.</dd></div>
       <div><dt>Keys it presses</dt><dd>The only key press Voxloom sends for a paste is ⌘V; it never presses Return or Send.</dd></div>
-      <div><dt>Turning it off</dt><dd>Turn Clipboard fallback off in Settings if any of this matters to you: Voxloom then inserts through Accessibility only and doesn&rsquo;t touch the clipboard.</dd></div>
     </dl>
   </section>
   <div id="website-notes">
   <!--voxloom-analytics-card-->
   </div>
-  <p class="ph">// Open source: verify all of this in the code on GitHub. Questions: <a href="https://github.com/voxloom-app/voxloom/issues">open a GitHub issue</a>. Last updated: November 19, 2026.</p>
+  <p class="ph">// Open source: verify all of this in the code on GitHub. Questions: <a href="https://github.com/voxloom-app/voxloom/issues">open a GitHub issue</a>. Last updated: December 1, 2026.</p>
     </div>
   </div>
 
@@ -195,7 +186,7 @@
     <div><p class="t-eyebrow">Free · MIT licensed · Open source</p>
       <h2 id="try-h">Check it yourself, <em>with Wi&#8209;Fi off.</em></h2>
       <p>After the one speech model download, Voxloom dictates offline. Turn off Wi&#8209;Fi, hold the shortcut, and watch your words land anyway. Or read <a href="https://github.com/voxloom-app/voxloom">the code on GitHub</a>.</p></div>
-    <div class="t-get"><a class="btn" href="get-mac.html">Download v0.5.0 for macOS</a>
+    <div class="t-get"><a class="btn" href="get-mac.html">Download v0.6.0 for macOS</a>
       <p>macOS 13.1+ · Apple silicon &amp; Intel · Notarized by Apple</p>
       <p><span class="badge beta">Beta</span> · expect rough edges · <a href="https://github.com/voxloom-app/voxloom/issues">Report issues</a></p></div>
   </section>

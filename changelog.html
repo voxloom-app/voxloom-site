@@ -47,24 +47,47 @@
       <header class="lg-copy">
         <p class="lg-kicker">Changelog · Free &amp; open source</p>
         <h1 id="log-h">Every change,<br><em>in the open.</em></h1>
-        <p class="lg-pitch">The latest beta, <b>v0.5.0</b>, walks you through setup, dictates into many more apps and asks for one fewer permission. Pick a release on the thread to see what changed; every note below links to its pull request.</p>
-        <a class="btn" href="get-mac.html">Download v0.5.0 for macOS</a>
+        <p class="lg-pitch">The latest beta, <b>v0.6.0</b>, encrypts saved history on this Mac, has a new look, and pastes into Word and other apps again. Pick a release on the thread to see what changed; every note below links to its pull request.</p>
+        <a class="btn" href="get-mac.html">Download v0.6.0 for macOS</a>
         <p class="lg-fine">Notarized by Apple · macOS 13.1+ · Apple silicon &amp; Intel</p>
         <p class="lg-fine"><span class="badge beta">Beta</span> · expect rough edges · <a href="https://github.com/voxloom-app/voxloom/issues">Report issues</a></p>
       </header>
       <figure class="dv">
         <fieldset class="dv-pick">
-          <legend>Four betas · November 3&ndash;19, 2026</legend>
+          <legend>Five betas · November 3&ndash;December 1, 2026</legend>
           <div class="dv-nodes">
             <input type="radio" name="dv" id="dv-020"><label for="dv-020"><b>v0.2.0</b><span>Nov 3</span></label>
             <input type="radio" name="dv" id="dv-030"><label for="dv-030"><b>v0.3.0</b><span>Nov 4</span></label>
             <input type="radio" name="dv" id="dv-040"><label for="dv-040"><b>v0.4.0</b><span>Nov 7</span></label>
-            <input type="radio" name="dv" id="dv-050" checked><label for="dv-050"><b>v0.5.0</b><span>Nov 19</span><em class="dv-new">Latest</em></label>
+            <input type="radio" name="dv" id="dv-050"><label for="dv-050"><b>v0.5.0</b><span>Nov 19</span></label>
+            <input type="radio" name="dv" id="dv-060" checked><label for="dv-060"><b>v0.6.0</b><span>Dec 1</span><em class="dv-new">Latest</em></label>
           </div>
         </fieldset>
         <div class="dv-win">
           <p class="dv-bar" aria-hidden="true">release notes · as a diff</p>
           <div class="dv-stack">
+            <div class="dv-panel p060">
+              <p class="dv-range"><b>v0.5.0 → v0.6.0</b><span>Dec 1, 2026</span></p>
+              <ul class="dv-lines">
+                <li class="hk">look</li>
+                <li class="ad">Redesigned Home, History, Settings, Dictionary and the overlay</li>
+                <li class="ad">Status marks for inserted, pasted, copied, or unconfirmed</li>
+                <li class="hk">history on this Mac</li>
+                <li class="ad">Encrypted (Keychain item)</li>
+                <li class="ct">Settings and dictionary words are not</li>
+                <li class="ad">Older history encrypted the next time it&rsquo;s saved</li>
+                <li class="hk">cleanup</li>
+                <li class="ad">Writing styles actually change the cleaned-up text</li>
+                <li class="ad">Optional Qwen3 4B model (about 2.5 GB)</li>
+                <li class="hk">delivery</li>
+                <li class="dl"><del>Clipboard fallback setting</del></li>
+                <li class="ad">Always pastes when it can&rsquo;t insert directly</li>
+                <li class="ad">Password fields are never pasted into or copied for</li>
+                <li class="hk">settings</li>
+                <li class="dl"><del>Output stop</del></li>
+              </ul>
+              <p class="dv-foot"><a href="#v060-h">Full v0.6.0 notes <span aria-hidden="true">↓</span></a><a href="https://github.com/voxloom-app/voxloom/compare/v0.5.0...v0.6.0">Compare on GitHub <span aria-hidden="true">↗</span></a></p>
+            </div>
             <div class="dv-panel p050">
               <p class="dv-range"><b>v0.4.0 → v0.5.0</b><span>Nov 19, 2026</span></p>
               <ul class="dv-lines">
@@ -80,7 +103,6 @@
                 <li class="hk">permissions</li>
                 <li class="ct">Microphone</li>
                 <li class="ct">Accessibility</li>
-                <li class="dl"><del>Input Monitoring</del></li>
                 <li class="hk">license</li>
                 <li class="ad">MIT licensed · Third-Party Notices in Settings</li>
               </ul>
@@ -128,7 +150,7 @@
                 <li class="ad">Less hallucinated &ldquo;Thank you&rdquo; text on silence</li>
                 <li class="ad">Soft trail-offs cut off less often</li>
                 <li class="hk">shortcuts</li>
-                <li class="ad">Single-key shortcuts (needs Input Monitoring)</li>
+                <li class="ad">Single-key shortcuts</li>
                 <li class="hk">terminals · Clipboard fallback on</li>
                 <li class="ad">Paste into WezTerm, Alacritty, kitty, Ghostty and iTerm2</li>
                 <li class="ad">&ldquo;Copied. Press ⌘V to paste.&rdquo; when it falls back</li>
@@ -144,12 +166,35 @@
   <div class="wrap trust lg-notes">
   <p class="lg-notes-cap"><b>Release notes</b> · newest first</p>
   <div class="thread">
-  <section class="rel latest" aria-labelledby="v050-h">
+  <section class="rel latest" aria-labelledby="v060-h">
+    <div class="rel-meta">
+      <small>2026-12-01 · BETA</small><h2 class="rel-v" id="v060-h">Voxloom v0.6.0</h2>
+      <p class="rel-flag">Latest release</p>
+      <a class="btn" href="get-mac.html">Download v0.6.0 for macOS</a>
+      <p class="rel-compat">macOS 13.1+ · Apple silicon &amp; Intel</p>
+    </div>
+    <div class="rel-body">
+      <p class="rel-sum">A new look, encrypted history on this Mac, and pasting that works in Word and other apps again.</p>
+      <p class="rel-signed">This build is signed with a Developer ID and notarized by Apple.</p>
+      <h3 class="h4">What&rsquo;s changed</h3>
+      <ul>
+        <li><b>A new look.</b> Home, History, Settings, Dictionary and the dictation overlay have been redesigned. In the light appearance, pages use a frost-and-mint palette. Listening and transcribing have a clearer overlay, and each dictation in History and on Home has a simple status mark: a solid green dot when the text was inserted or pasted, a ring when it was copied, and a hollow mark when Voxloom couldn&rsquo;t confirm it (<a href="https://github.com/voxloom-app/voxloom/pull/205">#205</a>, <a href="https://github.com/voxloom-app/voxloom/pull/202">#202</a>, <a href="https://github.com/voxloom-app/voxloom/pull/206">#206</a>).</li>
+        <li><b>Saved dictations are encrypted on Mac.</b> Voxloom now encrypts your history on this computer. macOS may ask you to allow Voxloom to use a Keychain item for that. Settings and your dictionary words are not encrypted. Older unencrypted history still opens, and is encrypted the next time it&rsquo;s saved (<a href="https://github.com/voxloom-app/voxloom/pull/198">#198</a>).</li>
+        <li><b>Writing styles actually change the cleaned-up text.</b> With cleanup on, Formal removes filler words such as &ldquo;like&rdquo;, &ldquo;uh&rdquo; and &ldquo;ah&rdquo;, and rewrites more formally, without changing your meaning. Casual may keep conversational fillers. Very Casual keeps them and only tidies capitalization and punctuation (<a href="https://github.com/voxloom-app/voxloom/pull/199">#199</a>).</li>
+        <li><b>An optional larger cleanup model on Mac.</b> In Settings you can download Qwen3 4B (about 2.5 GB; it uses about 4 GB of memory while it runs). The first cleanup after launch takes longer than later ones. Voxloom still uses the smaller model unless you turn this on (<a href="https://github.com/voxloom-app/voxloom/pull/200">#200</a>).</li>
+        <li><b>Pasting works in Word and other apps again.</b> The Clipboard fallback setting is gone. When Voxloom can&rsquo;t insert text directly, it now always pastes through the clipboard, and if it can&rsquo;t paste it copies the text for you. During a paste the text is on the clipboard for about 1.5 seconds, then your previous clipboard comes back. If you had turned Clipboard fallback off, dictations that used to end Failed with nothing pasted now paste, or are copied (<a href="https://github.com/voxloom-app/voxloom/pull/209">#209</a>).</li>
+        <li><b>Password fields are never pasted into or copied for.</b> Dictating into a field that macOS marks as a password field now ends Failed: nothing is pasted or copied. The text stays on Home, and in History when retention is on, so you can copy it yourself (<a href="https://github.com/voxloom-app/voxloom/pull/209">#209</a>).</li>
+        <li><b>Settings has one less stop.</b> The Output stop is removed, so the settings map now has 5 stops plus Appearance (<a href="https://github.com/voxloom-app/voxloom/pull/209">#209</a>).</li>
+        <li>A successful paste is now labelled Pasted in History, instead of Unverified. Unverified is reserved for cases Voxloom really couldn&rsquo;t confirm (<a href="https://github.com/voxloom-app/voxloom/pull/204">#204</a>).</li>
+      </ul>
+      <p class="ph">If you&rsquo;re upgrading from v0.5.0, your existing history and settings are kept. Local cleanup remains optional and experimental. macOS only, no auto-update. <a href="download.html#cleanup-h">Cleanup setup</a>.</p>
+      <p class="rel-files">Direct from GitHub: <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.6.0/Voxloom_0.6.0_macos_universal.dmg">.dmg</a> · <a href="https://github.com/voxloom-app/voxloom/releases/tag/v0.6.0">Release page</a> · Full changelog: <a href="https://github.com/voxloom-app/voxloom/compare/v0.5.0...v0.6.0">v0.5.0...v0.6.0</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.6.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/voxloom-app/voxloom/releases">All releases</a></p>
+    </div>
+  </section>
+  <section class="rel" aria-labelledby="v050-h">
     <div class="rel-meta">
       <small>2026-11-19 · BETA</small><h2 class="rel-v" id="v050-h">Voxloom v0.5.0</h2>
-      <p class="rel-flag">Latest release</p>
-      <a class="btn" href="get-mac.html">Download v0.5.0 for macOS</a>
-      <p class="rel-compat">macOS 13.1+ · Apple silicon &amp; Intel</p>
+      <a class="btn ghost rel-old" href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.dmg">Download v0.5.0 (.dmg)</a>
     </div>
     <div class="rel-body">
       <p class="rel-sum">A guided first run, dictation into many more apps, and one fewer permission.</p>
@@ -231,10 +276,10 @@
   </section>
   </div>
   <section class="t-end" aria-labelledby="end-h">
-    <div><p class="t-eyebrow">Latest · v0.5.0 · November 19, 2026</p>
+    <div><p class="t-eyebrow">Latest · v0.6.0 · December 1, 2026</p>
       <h2 id="end-h">Done reading? <em>Start talking.</em></h2>
       <p>Hold Control + Shift + Space and talk. Let go: Whisper transcribes on your Mac and your words land at the cursor. Guided setup takes you through <a href="download.html#inst-h">the four first-run steps</a>.</p></div>
-    <div class="t-get"><a class="btn" href="get-mac.html">Download v0.5.0 for macOS</a>
+    <div class="t-get"><a class="btn" href="get-mac.html">Download v0.6.0 for macOS</a>
       <p>macOS 13.1+ · Apple silicon &amp; Intel · Notarized by Apple</p>
       <p><span class="badge beta">Beta</span> · expect rough edges · <a href="https://github.com/voxloom-app/voxloom/issues">Report issues</a></p></div>
   </section>

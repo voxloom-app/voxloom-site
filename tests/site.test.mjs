@@ -35,36 +35,40 @@ for (const page of pages) {
 }
 
 const repo = 'https://github.com/voxloom-app/voxloom';
-const dmg = `${repo}/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.dmg`;
-const sums = `${repo}/releases/download/v0.5.0/SHA256SUMS`;
+const dmg = `${repo}/releases/download/v0.6.0/Voxloom_0.6.0_macos_universal.dmg`;
+const sums = `${repo}/releases/download/v0.6.0/SHA256SUMS`;
+const dmg050 = `${repo}/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.dmg`;
+const sums050 = `${repo}/releases/download/v0.5.0/SHA256SUMS`;
 const dmg040 = `${repo}/releases/download/v0.4.0/Voxloom_0.4.0_macos_universal.dmg`;
 const sums040 = `${repo}/releases/download/v0.4.0/SHA256SUMS`;
 const read = (page) => readFileSync(resolve(root, page), 'utf8');
 
-test('download page is ready for v0.5.0 assets and install steps', () => {
+test('download page is ready for v0.6.0 assets and install steps', () => {
   const html = read('download.html');
-  for (const url of [sums, `${repo}/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.app.zip`, `${repo}/releases/tag/v0.5.0`, `${repo}/releases`, `${repo}/issues`]) {
+  for (const url of [sums, `${repo}/releases/download/v0.6.0/Voxloom_0.6.0_macos_universal.app.zip`, `${repo}/releases/tag/v0.6.0`, `${repo}/releases`, `${repo}/issues`]) {
     assert.ok(html.includes(`href="${url}"`), `missing ${url}`);
   }
   assert.match(html, /class="badge beta">Beta</);
   assert.match(html, /Work in progress/);
-  assert.ok(html.includes('<a class="btn" href="get-mac.html">Download v0.5.0 (.dmg)</a>'));
-  assert.match(html, /<code>Voxloom_0\.5\.0_macos_universal\.dmg<\/code>/);
+  assert.ok(html.includes('<a class="btn" href="get-mac.html">Download v0.6.0 (.dmg)</a>'));
+  assert.match(html, /<code>Voxloom_0\.6\.0_macos_universal\.dmg<\/code>/);
   assert.match(html, /macOS 13\.1 \(Ventura\) or later/);
   assert.match(html, /drag <b>Voxloom<\/b> to Applications/);
   assert.match(html, /Privacy &amp; Security → Microphone/);
   assert.match(html, /Privacy &amp; Security → Accessibility/);
   assert.match(html, /guided setup/i);
+  assert.match(html, /That&rsquo;s all it asks for/);
+  assert.doesNotMatch(html, /No Input Monitoring|Input Monitoring · not needed/);
   assert.match(html, /Voxloom doesn&rsquo;t need Input Monitoring/);
   assert.doesNotMatch(html, /Privacy &amp; Security → Input Monitoring|record the key again/);
 });
 
-test('homepage download buttons and beta label use v0.5.0', () => {
+test('homepage download buttons and beta label use v0.6.0', () => {
   const html = read('index.html');
   // Hero button, closing button, the nav's Download pill and the floating dock.
   assert.equal(html.split('href="get-mac.html"').length - 1, 4);
-  assert.equal(html.split('Download v0.5.0 for macOS').length - 1, 2);
-  assert.match(html, /Beta v0\.5\.0/);
+  assert.equal(html.split('Download v0.6.0 for macOS').length - 1, 2);
+  assert.match(html, /Beta v0\.6\.0/);
   assert.match(html, /class="badge beta">Beta</);
   assert.match(html, /expect rough edges/);
   assert.ok(html.includes(`href="${repo}/issues"`));
@@ -74,18 +78,19 @@ test('homepage presents the launch features without an upcoming-release teaser',
   const html = read('index.html');
   assert.doesNotMatch(html, /next-h|In development|Next up/);
   assert.match(html, /dictionary[\s\S]*case[\s\S]*spacing/i);
-  assert.ok(html.includes('href="changelog.html#v050-h"'));
+  assert.ok(html.includes('href="changelog.html#v060-h"'));
   assert.match(html, /Local cleanup[\s\S]*[Ee]xperimental/);
   assert.match(html, /optional[\s\S]*punctuation[\s\S]*filler words/i);
   assert.match(html, /depending on your retention setting/);
   assert.doesNotMatch(html, /Nothing lost\.|Every result saved/);
 });
 
-test('delivery example distinguishes inserting an unsent draft from clipboard fallback', () => {
+test('delivery example distinguishes inserting an unsent draft from a copied fallback', () => {
   const example = read('index.html').match(/<figure class="delivery">[\s\S]*?<\/figure>/)?.[0];
   assert.ok(example, 'missing delivery example');
   assert.match(example, /Inserted[\s\S]*not sent/i);
-  assert.match(example, /Copied[\s\S]*clipboard fallback on[\s\S]*paste it yourself/i);
+  assert.match(example, /Copied[\s\S]*paste it yourself/i);
+  assert.doesNotMatch(example, /clipboard fallback/i);
   assert.match(example, /illustration[\s\S]*no mic/i);
 });
 
@@ -115,6 +120,28 @@ test('install guide describes the v0.3 in-app cleanup download, not manual Impor
   assert.match(cleanup, /not required for dictation/);
 });
 
+test('v0.6 release notes cover merged changes and sit above v0.5', () => {
+  const html = read('changelog.html');
+  const launch = html.match(/<section[^>]+aria-labelledby="v060-h"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(launch, 'missing v0.6 release notes');
+  assert.match(launch, /Voxloom v0\.6\.0/);
+  for (const number of [198, 199, 200, 202, 204, 205, 206, 209]) {
+    assert.ok(launch.includes(`href="${repo}/pull/${number}"`), `missing #${number}`);
+  }
+  assert.match(launch, /2026-12-01 · BETA/);
+  assert.match(launch, /signed with a Developer ID and notarized by Apple/);
+  assert.match(launch, /encrypts your history on this computer/);
+  assert.match(launch, /Keychain item/);
+  assert.match(launch, /Settings and your dictionary words are not encrypted/);
+  assert.match(launch, /encrypted the next time it&rsquo;s saved/);
+  assert.doesNotMatch(launch, /Linux/);
+  assert.match(launch, /Clipboard fallback setting is gone/);
+  for (const url of [dmg, sums, `${repo}/releases/tag/v0.6.0`, `${repo}/compare/v0.5.0...v0.6.0`]) {
+    assert.ok(launch.includes(`href="${url}"`), `missing ${url}`);
+  }
+  assert.ok(html.indexOf('id="v060-h"') < html.indexOf('id="v050-h"'));
+});
+
 test('v0.5 release notes cover merged changes and sit above v0.4', () => {
   const html = read('changelog.html');
   const launch = html.match(/<section[^>]+aria-labelledby="v050-h"[\s\S]*?<\/section>/)?.[0];
@@ -125,10 +152,9 @@ test('v0.5 release notes cover merged changes and sit above v0.4', () => {
   }
   assert.doesNotMatch(launch, /\/pull\/19[34]"/, 'deferred PRs must not be advertised');
   assert.match(launch, /2026-11-19 · BETA/);
-  assert.match(launch, /signed with a Developer ID and notarized by Apple/);
   assert.match(launch, /Guided setup/);
   assert.match(launch, /no longer needs Input Monitoring/);
-  for (const url of [dmg, sums, `${repo}/releases/tag/v0.5.0`, `${repo}/compare/v0.4.0...v0.5.0`]) {
+  for (const url of [dmg050, sums050, `${repo}/releases/tag/v0.5.0`, `${repo}/compare/v0.4.0...v0.5.0`]) {
     assert.ok(launch.includes(`href="${url}"`), `missing ${url}`);
   }
 });
@@ -137,11 +163,13 @@ test('privacy page describes the shared paste route', () => {
   const html = read('privacy.html');
   const card = html.match(/<section class="card"><small>CLIPBOARD<\/small>[\s\S]*?<\/section>/)?.[0];
   assert.ok(card, 'missing clipboard card');
-  assert.match(card, /on by default/);
+  assert.doesNotMatch(card, /Turn Clipboard fallback off|on by default|Clipboard fallback is on/);
+  assert.match(card, /no setting to keep it off the clipboard/);
   assert.match(card, /about 1\.5 seconds/);
   assert.match(card, /restores your previous clipboard/);
   assert.match(card, /aren&rsquo;t marked secure/);
   assert.match(card, /advisory/);
+  assert.doesNotMatch(html, /pm-switch|cf-off|Flip Clipboard fallback|Turn Clipboard fallback off/);
 });
 
 test('v0.4 release notes cover merged changes and sit above v0.3', () => {
@@ -158,6 +186,7 @@ test('v0.4 release notes cover merged changes and sit above v0.3', () => {
   }
   assert.ok(html.indexOf('id="v050-h"') < html.indexOf('id="v040-h"'));
   assert.ok(html.indexOf('id="v040-h"') < html.indexOf('id="v030-h"'));
+  assert.ok(html.indexOf('id="v060-h"') < html.indexOf('id="v050-h"'));
   for (const page of ['index.html', 'download.html']) {
     assert.doesNotMatch(read(page), /v0\.4\.0|Voxloom_0\.4/, page);
   }
@@ -186,7 +215,7 @@ test('v0.3 launch notes cover merged changes and preserve historical v0.2 downlo
   }
 });
 
-test('privacy covers both local models, plain-text history and temporary clipboard use', () => {
+test('privacy covers both local models, encrypted history and temporary clipboard use', () => {
   const html = read('privacy.html');
   assert.doesNotMatch(html, /the only download is a Whisper model|The one download: models/);
   assert.match(html, /Qwen3 0\.6B/);
@@ -194,7 +223,11 @@ test('privacy covers both local models, plain-text history and temporary clipboa
   assert.match(html, /SHA-256/);
   assert.doesNotMatch(html, /upcoming|import it/i);
   assert.match(html, /raw and final transcript/);
-  assert.match(html, /unencrypted/);
+  assert.match(html, /encrypts your history on this computer/);
+  assert.match(html, /Keychain item/);
+  assert.match(html, /Settings and your dictionary words are not encrypted/);
+  assert.match(html, /Older unencrypted history still opens/);
+  assert.doesNotMatch(html, /Linux|saved as unencrypted JSON/);
   assert.match(html, /retention never deletes/);
   assert.match(html, /clipboard managers/);
   assert.ok(html.includes(`href="${repo}/blob/main/PRIVACY.md"`));
