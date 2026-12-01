@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 
 export const pages = ['index.html', 'download.html', 'get-mac.html', 'privacy.html', 'changelog.html'];
 export const files = [
-  ...pages, 'base.css', 'home.css', 'favicon.ico', 'favicon.svg',
+  ...pages, 'base.css', 'home.css', 'install.css', 'trust.css', 'privacy.css', 'changelog.css', 'assets/mic-engraving.svg', 'favicon.ico', 'favicon.svg',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'manifest.webmanifest', 'assets/og.png',
 ];

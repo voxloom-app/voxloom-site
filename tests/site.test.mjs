@@ -61,7 +61,8 @@ test('download page is ready for v0.5.0 assets and install steps', () => {
 
 test('homepage download buttons and beta label use v0.5.0', () => {
   const html = read('index.html');
-  assert.equal(html.split('href="get-mac.html"').length - 1, 2);
+  // Hero button, closing button, the nav's Download pill and the floating dock.
+  assert.equal(html.split('href="get-mac.html"').length - 1, 4);
   assert.equal(html.split('Download v0.5.0 for macOS').length - 1, 2);
   assert.match(html, /Beta v0\.5\.0/);
   assert.match(html, /class="badge beta">Beta</);
@@ -78,6 +79,14 @@ test('homepage presents the launch features without an upcoming-release teaser',
   assert.match(html, /optional[\s\S]*punctuation[\s\S]*filler words/i);
   assert.match(html, /depending on your retention setting/);
   assert.doesNotMatch(html, /Nothing lost\.|Every result saved/);
+});
+
+test('delivery example distinguishes inserting an unsent draft from clipboard fallback', () => {
+  const example = read('index.html').match(/<figure class="delivery">[\s\S]*?<\/figure>/)?.[0];
+  assert.ok(example, 'missing delivery example');
+  assert.match(example, /Inserted[\s\S]*not sent/i);
+  assert.match(example, /Copied[\s\S]*clipboard fallback on[\s\S]*paste it yourself/i);
+  assert.match(example, /illustration[\s\S]*no mic/i);
 });
 
 test('changelog carries the v0.2.0 release notes', () => {
@@ -206,7 +215,7 @@ test('build publishes only the website, never local tokens, docs or scripts', ()
   const result = spawnSync(process.execPath, ['scripts/build.mjs'], { cwd: root, encoding: 'utf8', env });
   assert.equal(result.status, 0, result.stderr);
   const expected = [
-    ...pages, 'base.css', 'home.css', 'favicon.ico', 'favicon.svg',
+    ...pages, 'base.css', 'home.css', 'install.css', 'trust.css', 'privacy.css', 'changelog.css', 'assets/mic-engraving.svg', 'favicon.ico', 'favicon.svg',
     'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
     'manifest.webmanifest', 'assets/og.png',
   ].sort();

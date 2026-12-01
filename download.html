@@ -26,80 +26,118 @@
   <meta name="twitter:description" content="Download Voxloom v0.5.0 for macOS: install steps, permissions, optional speech-model downloads and the optional local cleanup-model download.">
   <meta name="twitter:image" content="https://voxloom.app/assets/og.png">
   <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="install.css">
 </head>
-<body>
+<body class="studio-top">
 <a class="skip" href="#main">Skip to content</a>
 <nav class="wrap nav" aria-label="Main">
   <a class="logo" href="./">Voxloom<em>.</em></a>
-  <span class="links">
-    <a href="download.html" aria-current="page">Download</a>
-    <a href="privacy.html">Privacy</a>
-    <a href="changelog.html">Changelog</a>
-    <a href="https://github.com/voxloom-app/voxloom">GitHub</a>
-  </span>
+  <span class="links"><a href="download.html" aria-current="page">Install guide</a><a href="privacy.html">Privacy</a><a href="changelog.html">Changelog</a><a href="https://github.com/voxloom-app/voxloom">GitHub</a></span>
+  <a class="get" href="get-mac.html">Download</a>
 </nav>
-<main id="main" class="wrap doc">
-  <span class="badge">Free &amp; open source</span> <span class="badge beta">Beta</span>
-  <h1 class="h">Download &amp; install</h1>
-  <p class="lead">Voxloom v0.5.0 for macOS is a universal build for Apple silicon and Intel. It is signed with a Developer ID and notarized by Apple.</p>
-  <div class="row">
-    <a class="btn" href="get-mac.html">Download v0.5.0 (.dmg)</a>
-    <a class="btn ghost" href="https://github.com/voxloom-app/voxloom/releases">All releases</a>
+<main class="manual" id="main">
+  <section class="studio-band" aria-labelledby="guide-h">
+    <div class="wrap studio-in">
+      <header class="g-copy">
+        <p class="edition"><span class="level-mark" aria-hidden="true"></span>Install guide · Free &amp; MIT licensed</p>
+        <h1 id="guide-h">Four steps,<br><em>then say it.</em></h1>
+      </header>
+      <div class="g-decision">
+        <p class="pitch">Drag the app in, allow two permissions, pick a speech model. Then hold your shortcut and talk. Guided setup walks you through each step.</p>
+        <a class="btn" href="get-mac.html">Download v0.5.0 (.dmg)</a>
+        <p class="compat">Notarized by Apple · macOS 13.1+ · Apple silicon &amp; Intel</p>
+        <p class="beta-line" id="beta-h"><span class="badge beta">Beta</span> · expect rough edges · <a href="https://github.com/voxloom-app/voxloom/issues">Report issues</a></p>
+        <p class="handoff"><a class="phone-link" href="mailto:?subject=Voxloom%20for%20Mac&amp;body=Install%20Voxloom%20and%20try%20the%20sound%20check%3A%20https%3A%2F%2Fvoxloom.app%2Fdownload.html">Email yourself the Mac guide</a></p>
+      </div>
+    </div>
+    <section class="wrap reel" aria-labelledby="inst-h">
+      <header class="reel-head"><h2 id="inst-h">Your first run</h2><span class="edition">Illustration · not app screenshots</span><label class="reel-pause"><input type="checkbox" id="reel-pause"><span class="pause-icon" aria-hidden="true"></span>Pause</label></header>
+      <ol class="frames">
+        <li class="frame" style="--k:0">
+          <div class="art a-drag" aria-hidden="true"><span class="art-bar">Disk image</span><span class="app-ico"></span><span class="ico-label l-app">Voxloom</span><span class="drag-arc"></span><span class="folder"><span class="tick"></span></span><span class="ico-label l-dest">Applications</span><span class="drag-ghost"></span></div>
+          <span class="step-no">01</span><h3>Drag it to Applications.</h3>
+          <p>Open the <b>.dmg</b> and drag <b>Voxloom</b> to Applications. Open it from there to start guided setup.</p>
+          <a href="#files-h">Verify the file (optional) <span aria-hidden="true">↓</span></a>
+        </li>
+        <li class="frame" style="--k:1">
+          <div class="art a-perm" aria-hidden="true"><span class="art-bar">Permissions</span><span class="perm p1"><span class="pi pi-mic"></span>Microphone<span class="sw"></span></span><span class="perm p2"><span class="pi pi-ax"></span>Accessibility<span class="sw"></span></span><span class="perm-note">Input Monitoring · not needed</span><span class="pointer"></span></div>
+          <span class="step-no">02</span><h3>Allow two permissions.</h3>
+          <p><b>Microphone</b> so Voxloom can hear you, <b>Accessibility</b> so it can put text in the focused field. No Input Monitoring.</p>
+          <a href="#perm-h">Where to find both settings <span aria-hidden="true">↓</span></a>
+        </li>
+        <li class="frame" style="--k:2">
+          <div class="art a-model" aria-hidden="true"><span class="art-bar">Speech model</span><span class="opt o1"><span class="radio"></span>Base English<span class="sz">~148 MB</span></span><span class="fill"><span></span></span><span class="opt o2"><span class="radio"></span>Tiny English<span class="sz">~78 MB</span></span><span class="ok">Works offline</span></div>
+          <span class="step-no">03</span><h3>Pick a speech model.</h3>
+          <p><b>Whisper Base English</b> (~148&nbsp;MB, recommended) or Tiny English (~78&nbsp;MB). You start the download; after that, dictation works offline.</p>
+          <a href="#req-h">What you&rsquo;ll need <span aria-hidden="true">↓</span></a>
+        </li>
+        <li class="frame" style="--k:3">
+          <div class="art a-say" aria-hidden="true"><span class="art-bar">Your app</span><span class="say-field"><span class="ln" style="--L:17"><span class="w" style="--c:0"><i data-l="T"></i><i data-l="e"></i><i data-l="s"></i><i data-l="t"></i><i data-l="i"></i><i data-l="n"></i><i data-l="g"></i><i data-l=","></i></span> <span class="w" style="--c:9"><i data-l="o"></i><i data-l="n"></i><i data-l="e"></i></span> <span class="w" style="--c:13"><i data-l="t"></i><i data-l="w"></i><i data-l="o"></i><i data-l="."></i></span></span><span class="caret"></span></span><span class="hud"><span class="wave"></span><span class="st"><span class="h-l">Listening</span><span class="h-t">Transcribing on your Mac</span></span></span><span class="keys"><span class="k">&#8963;</span><span class="k">&#8679;</span><span class="k k-sp">Space</span></span></div>
+          <span class="step-no">04</span><h3>Hold the keys. Talk.</h3>
+          <p>Hold <kbd>Control</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd>, speak, release. Your words land at the cursor; you press Send.</p>
+          <a href="#practice-h">Then try it on this page <span aria-hidden="true">↓</span></a>
+        </li>
+      </ol>
+    </section>
+  </section>
+  <div class="paper">
+    <div class="wrap tryout">
+      <div class="tryout-copy">
+        <p class="imprint-name">After setup</p>
+        <p class="tryout-lead">Say the line. <em>Watch it land.</em></p>
+        <p>Guided setup lets you pick your shortcut and practice hold-to-talk and hands-free dictation. Then come back here: the field on this page takes your first sentence and sends nothing.</p>
+      </div>
+      <section class="sound-desk" aria-labelledby="practice-h">
+        <header class="desk-head"><h2 id="practice-h">Sound check</h2><span>After setup</span></header>
+        <div class="cue-slip"><small>01 <i>/</i> Say this line</small><p>Testing,<br><em>one two.</em></p></div>
+        <div class="desk-keys"><kbd>Control</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd><span>Default shortcut</span></div>
+        <p class="desk-help" id="proof-help">With Voxloom running, click in the field. Hold your shortcut, say the line, then release.</p>
+        <div class="proof-field"><label for="voice-proof">Your dictation</label>
+          <textarea id="voice-proof" rows="2" placeholder="Your words land here…" aria-describedby="proof-help proof-note" spellcheck="false" autocomplete="off"></textarea>
+          <span class="field-state" aria-hidden="true"><span>Empty</span><i>Has text</i></span>
+        </div>
+        <p class="desk-note" id="proof-note">No website mic access. This field has no Send button.</p>
+        <details class="desk-fix"><summary>No text after release?</summary><p>If Voxloom shows <strong>Copied</strong>, click in the field and press ⌘V to paste. Otherwise, check the <a href="#perm-h">two permission settings</a>.</p></details>
+      </section>
+    </div>
+    <div class="wrap reference">
+      <aside class="reference-index" aria-label="Guide contents"><p class="imprint-name">Reference</p><nav aria-label="Reference topics"><a href="#req-h">Requirements</a><a href="#perm-h">Permissions</a><a href="#files-h">Release files</a><a href="#cleanup-h">Optional cleanup</a></nav></aside>
+      <div class="reference-body">
+        <section aria-labelledby="req-h"><h2 id="req-h">What you&rsquo;ll need</h2><p>A Mac with a microphone, running <b>macOS 13.1 (Ventura) or later</b>. The universal build runs on Apple silicon and Intel. Windows and Linux aren&rsquo;t supported. Allow disk space for the speech model you choose.</p>
+          <p><b>Work in progress:</b> Voxloom is in beta. Check that dictation behaves as you expect before relying on it.</p>
+        </section>
+        <section aria-labelledby="perm-h"><h2 id="perm-h">Where to grant access</h2>
+          <dl class="permission-list">
+            <div><dt>Microphone</dt><dd>Voxloom records while you hold the shortcut. macOS asks the first time you dictate. Voxloom should appear by name under <b>System Settings → Privacy &amp; Security → Microphone</b>.</dd></div>
+            <div><dt>Accessibility</dt><dd>Enable Voxloom under <b>System Settings → Privacy &amp; Security → Accessibility</b>. This also supports Esc to cancel and single-key shortcuts. Without it, Voxloom can copy text instead, if clipboard fallback is enabled.</dd></div>
+          </dl>
+          <p>Voxloom doesn&rsquo;t need Input Monitoring. If an older version asked for it, you can leave or remove that entry in System Settings. <a href="privacy.html">Read the privacy notes</a>.</p>
+        </section>
+        <section aria-labelledby="files-h"><h2 id="files-h">Release files &amp; verification</h2>
+          <p>The disk image, <code>Voxloom_0.5.0_macos_universal.dmg</code>, contains the app, signed with a Developer ID and notarized by Apple.</p>
+          <p>To verify the download, save <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/SHA256SUMS">SHA256SUMS</a> in the same folder. From that folder, run:</p>
+          <p class="verify-command"><code>shasum -a 256 -c SHA256SUMS --ignore-missing</code></p>
+          <p>Prefer a <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.app.zip">zipped .app</a>? It&rsquo;s on the <a href="https://github.com/voxloom-app/voxloom/releases/tag/v0.5.0">release page</a>. There&rsquo;s no auto-update; get new versions from <a href="https://github.com/voxloom-app/voxloom/releases">All releases</a>.</p>
+        </section>
+        <section aria-labelledby="cleanup-h"><p class="imprint-name">Optional · Experimental</p><h2 id="cleanup-h">Add local cleanup</h2>
+          <p>This separate model fixes punctuation and drops filler words. It is <b>not required for dictation</b>. Cleanup is experimental; check the result before using it.</p>
+          <ol><li>In Settings, find <b>Cleanup model</b> and choose <b>Download (397 MB)</b>. Voxloom verifies the pinned Qwen3 0.6B Q4_K_M model&rsquo;s size and SHA-256 before use.</li>
+            <li>Wait for the download to finish. You can see its progress or choose <b>Cancel</b> to stop it.</li><li>Enable <b>Clean up transcripts locally</b>.</li></ol>
+          <p>Models download from Hugging Face only when you start them. Transcription and cleanup run on your Mac; your dictation is not sent to the model host. If cleanup fails its checks, Voxloom uses the uncleaned transcript.</p>
+        </section>
+      </div>
+    </div>
   </div>
-  <p class="ph">Also on the release: <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.app.zip">zipped .app</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/voxloom-app/voxloom/releases/tag/v0.5.0">release page</a></p>
-  <section class="card note" aria-labelledby="beta-h">
-    <small>BETA</small><h2 class="h3" id="beta-h">Work in progress</h2>
-    <p>Voxloom is in beta. Expect rough edges, and check that dictation behaves as you expect before relying on it. Found a problem or have feedback? Open an issue on <a href="https://github.com/voxloom-app/voxloom/issues">GitHub Issues</a>.</p>
-  </section>
-  <section class="card" aria-labelledby="req-h">
-    <small>REQUIREMENTS</small><h2 class="h3" id="req-h">System requirements</h2>
-    <ul>
-      <li>macOS only. Windows and Linux are not supported yet.</li>
-      <li>Universal build (Apple silicon and Intel)</li>
-      <li>macOS 13.1 (Ventura) or later</li>
-      <li>Disk space for a Whisper model: Base (English) ~148 MB, which guided setup recommends, or Tiny (English) ~78 MB</li>
-      <li>Optional: another 397 MB for the local cleanup model</li>
-      <li>A microphone</li>
-    </ul>
-  </section>
-  <section class="card" aria-labelledby="inst-h">
-    <small>SETUP</small><h2 class="h3" id="inst-h">Install steps</h2>
-    <ol>
-      <li>Download <code>Voxloom_0.5.0_macos_universal.dmg</code> from the button above.</li>
-      <li>Optional: check the download against <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/SHA256SUMS">SHA256SUMS</a> by running <code>shasum -a 256 -c SHA256SUMS --ignore-missing</code> in the folder that holds both files.</li>
-      <li>Open the <code>.dmg</code> and drag <b>Voxloom</b> to Applications.</li>
-      <li>Open Voxloom from Applications.</li>
-      <li>Follow the guided setup the first time Voxloom opens. It asks for the permissions below, downloads a speech model (Whisper Base English, about 148 MB, is recommended; the model is not bundled, and nothing downloads until you start it), lets you choose your shortcut, and has you try dictating twice.</li>
-      <li>Afterwards, hold <b>Control + Shift + Space</b> (the default, changeable in Settings), speak, release.</li>
-    </ol>
-    <p class="ph">There is no auto-update. Download new versions from <a href="https://github.com/voxloom-app/voxloom/releases">Releases</a>.</p>
-  </section>
-  <section class="card" aria-labelledby="perm-h">
-    <small>PERMISSIONS</small><h2 class="h3" id="perm-h">macOS permissions</h2>
-    <ul>
-      <li><b>Microphone</b>: to record while you hold the shortcut. macOS asks the first time you dictate. Voxloom should then appear by name under System Settings → Privacy &amp; Security → Microphone.</li>
-      <li><b>Accessibility</b>: to insert text into the focused field, for Esc to cancel a dictation, and for single-key shortcuts. Enable Voxloom under System Settings → Privacy &amp; Security → Accessibility. Without it, Voxloom can copy the text to your clipboard instead, if clipboard fallback is enabled.</li>
-    </ul>
-    <p class="ph">Voxloom doesn&rsquo;t need Input Monitoring. If an older version asked for it, you can leave or remove that entry in System Settings.</p>
-  </section>
-  <section class="card" aria-labelledby="cleanup-h">
-    <small>OPTIONAL · EXPERIMENTAL</small><h2 class="h3" id="cleanup-h">Set up local cleanup</h2>
-    <p>Local cleanup uses a separate on-device model to fix punctuation and drop filler words. It is not required for dictation: Whisper works without it. Cleanup is experimental; check the result before using it.</p>
-    <ol>
-      <li>In Settings, find <b>Cleanup model</b> and choose <b>Download (397 MB)</b>. Voxloom downloads the pinned Qwen3 0.6B Q4_K_M model and verifies its size and SHA-256 before use.</li>
-      <li>Wait for the download to finish. Progress is shown while it runs; choose <b>Cancel</b> to stop it.</li>
-      <li>When the model is installed, enable <b>Clean up transcripts locally</b>.</li>
-    </ol>
-    <p class="ph">Models download from Hugging Face only when you start them. Transcription and cleanup run on your Mac; your dictation is not sent to the model host. If cleanup fails its checks, Voxloom uses the uncleaned transcript.</p>
+  <section class="closing-band" aria-labelledby="close-h">
+    <div class="wrap close-in">
+      <div><p class="edition"><span class="level-mark" aria-hidden="true"></span>Beta v0.5.0 · Free &amp; MIT licensed</p>
+        <h2 id="close-h">Drag. Allow. Pick.<br><em>Talk.</em></h2>
+        <p>Four steps between you and your first dictated sentence.</p>
+      </div>
+      <div class="finish"><a class="btn" href="get-mac.html">Download v0.5.0 for macOS</a><p>Beta · expect rough edges · <a href="changelog.html#v050-h">Release notes</a></p></div>
+    </div>
   </section>
 </main>
-<footer class="wrap">
-  <span class="up">Voxloom</span>
-  <a href="download.html">Download</a>
-  <a href="privacy.html">Privacy</a>
-  <a href="changelog.html">Changelog</a>
-  <a href="https://github.com/voxloom-app/voxloom">GitHub</a>
-  <span class="ph">voxloom.app</span>
-</footer>
+<footer class="wrap"><span class="up">Voxloom</span><a href="download.html">Install guide</a><a href="privacy.html">Privacy</a><a href="changelog.html">Changelog</a><a href="https://github.com/voxloom-app/voxloom">GitHub</a><span class="ph">voxloom.app</span></footer>
 </body>
 </html>

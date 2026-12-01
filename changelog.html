@@ -26,105 +26,223 @@
   <meta name="twitter:description" content="Release notes for Voxloom, free on-device dictation for macOS.">
   <meta name="twitter:image" content="https://voxloom.app/assets/og.png">
   <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="trust.css">
+  <link rel="stylesheet" href="changelog.css">
 </head>
-<body>
+<body class="studio-top">
 <a class="skip" href="#main">Skip to content</a>
 <nav class="wrap nav" aria-label="Main">
   <a class="logo" href="./">Voxloom<em>.</em></a>
   <span class="links">
-    <a href="download.html">Download</a>
+    <a href="download.html">Install guide</a>
     <a href="privacy.html">Privacy</a>
     <a href="changelog.html" aria-current="page">Changelog</a>
     <a href="https://github.com/voxloom-app/voxloom">GitHub</a>
   </span>
+  <a class="get" href="get-mac.html">Download</a>
 </nav>
-<main id="main" class="wrap doc">
-  <span class="badge beta">Beta</span>
-  <h1 class="h">Changelog</h1>
-  <p class="lead">Release notes for Voxloom. Voxloom is a work in progress.</p>
-  <section class="card" aria-labelledby="v050-h">
-    <small>2026-11-19 · BETA</small><h2 class="h3" id="v050-h">Voxloom v0.5.0</h2>
-    <p>A guided first run, dictation into many more apps, and one fewer permission.</p>
-    <p>This build is signed with a Developer ID and notarized by Apple.</p>
-    <h3 class="h4">What&rsquo;s changed</h3>
-    <ul>
-      <li>Guided setup for new users: Voxloom walks you through the Microphone and Accessibility permissions, a speech model download (Whisper Base English, about 148 MB, is recommended and starts only when you choose), your shortcut, and two practice tries (hold to talk, and double-tap for hands-free). People who have already set up Voxloom aren&rsquo;t sent back through it (<a href="https://github.com/voxloom-app/voxloom/pull/174">#174</a>, <a href="https://github.com/voxloom-app/voxloom/pull/179">#179</a>, <a href="https://github.com/voxloom-app/voxloom/pull/180">#180</a>, <a href="https://github.com/voxloom-app/voxloom/pull/181">#181</a>, <a href="https://github.com/voxloom-app/voxloom/pull/183">#183</a>).</li>
-      <li>Dictation works in many more apps. With Clipboard fallback on (the default), Voxloom pastes your text into the app you were in when you finished speaking, then puts your previous clipboard back. It skips password fields macOS marks as secure and never presses Send. If an app can&rsquo;t take the text safely, Voxloom copies it so you can paste it yourself (<a href="https://github.com/voxloom-app/voxloom/pull/195">#195</a>).</li>
-      <li>One fewer permission: Voxloom no longer needs Input Monitoring. Accessibility covers your shortcut and Esc to cancel (<a href="https://github.com/voxloom-app/voxloom/pull/172">#172</a>).</li>
-      <li>Settings → Privacy → Licenses → Third-Party Notices lists the open-source code behind text insertion, and Voxloom is now MIT licensed (<a href="https://github.com/voxloom-app/voxloom/pull/195">#195</a>, <a href="https://github.com/voxloom-app/voxloom/pull/173">#173</a>).</li>
-      <li>Dictating into Voxloom&rsquo;s own text fields, such as the dictionary search box, now works (<a href="https://github.com/voxloom-app/voxloom/pull/167">#167</a>).</li>
-      <li>Cleanup keeps your newest dictionary words when the list is long (<a href="https://github.com/voxloom-app/voxloom/pull/168">#168</a>), long dictionary lists no longer collapse their footer (<a href="https://github.com/voxloom-app/voxloom/pull/170">#170</a>), and Voxloom refuses unsafe special characters in dictated text before typing them (<a href="https://github.com/voxloom-app/voxloom/pull/169">#169</a>).</li>
-    </ul>
-    <p class="ph">Local cleanup remains optional and experimental. macOS only, no auto-update. <a href="download.html#cleanup-h">Cleanup setup</a>.</p>
-    <div class="row">
-      <a class="btn" href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.dmg">Download v0.5.0 (.dmg)</a>
-      <a class="btn ghost" href="https://github.com/voxloom-app/voxloom/releases/tag/v0.5.0">Release page</a>
+<main id="main">
+  <section class="lg-band" aria-labelledby="log-h">
+    <div class="wrap lg-in">
+      <header class="lg-copy">
+        <p class="lg-kicker">Changelog · Free &amp; open source</p>
+        <h1 id="log-h">Every change,<br><em>in the open.</em></h1>
+        <p class="lg-pitch">The latest beta, <b>v0.5.0</b>, walks you through setup, dictates into many more apps and asks for one fewer permission. Pick a release on the thread to see what changed; every note below links to its pull request.</p>
+        <a class="btn" href="get-mac.html">Download v0.5.0 for macOS</a>
+        <p class="lg-fine">Notarized by Apple · macOS 13.1+ · Apple silicon &amp; Intel</p>
+        <p class="lg-fine"><span class="badge beta">Beta</span> · expect rough edges · <a href="https://github.com/voxloom-app/voxloom/issues">Report issues</a></p>
+      </header>
+      <figure class="dv">
+        <fieldset class="dv-pick">
+          <legend>Four betas · November 3&ndash;19, 2026</legend>
+          <div class="dv-nodes">
+            <input type="radio" name="dv" id="dv-020"><label for="dv-020"><b>v0.2.0</b><span>Nov 3</span></label>
+            <input type="radio" name="dv" id="dv-030"><label for="dv-030"><b>v0.3.0</b><span>Nov 4</span></label>
+            <input type="radio" name="dv" id="dv-040"><label for="dv-040"><b>v0.4.0</b><span>Nov 7</span></label>
+            <input type="radio" name="dv" id="dv-050" checked><label for="dv-050"><b>v0.5.0</b><span>Nov 19</span><em class="dv-new">Latest</em></label>
+          </div>
+        </fieldset>
+        <div class="dv-win">
+          <p class="dv-bar" aria-hidden="true">release notes · as a diff</p>
+          <div class="dv-stack">
+            <div class="dv-panel p050">
+              <p class="dv-range"><b>v0.4.0 → v0.5.0</b><span>Nov 19, 2026</span></p>
+              <ul class="dv-lines">
+                <li class="hk">first run</li>
+                <li class="ad">Guided setup: permissions, model, shortcut</li>
+                <li class="ad">Two practice tries: hold, then <span class="dv-nw">hands-free</span></li>
+                <li class="hk">delivery · Clipboard fallback on (default)</li>
+                <li class="ad">Pastes into many more apps</li>
+                <li class="ad">Puts your previous clipboard back</li>
+                <li class="ad">Skips password fields macOS marks as secure</li>
+                <li class="ad">Copies instead if an app can&rsquo;t take it safely</li>
+                <li class="ct">Never presses Send</li>
+                <li class="hk">permissions</li>
+                <li class="ct">Microphone</li>
+                <li class="ct">Accessibility</li>
+                <li class="dl"><del>Input Monitoring</del></li>
+                <li class="hk">license</li>
+                <li class="ad">MIT licensed · Third-Party Notices in Settings</li>
+              </ul>
+              <p class="dv-foot"><a href="#v050-h">Full v0.5.0 notes <span aria-hidden="true">↓</span></a><a href="https://github.com/voxloom-app/voxloom/compare/v0.4.0...v0.5.0">Compare on GitHub <span aria-hidden="true">↗</span></a></p>
+            </div>
+            <div class="dv-panel p040">
+              <p class="dv-range"><b>v0.3.0 → v0.4.0</b><span>Nov 7, 2026</span></p>
+              <ul class="dv-lines">
+                <li class="hk">dictionary</li>
+                <li class="ad">Your terms steer transcription as Whisper hints</li>
+                <li class="ad">Terms fixed in context during cleanup</li>
+                <li class="dl"><del>Term tiles</del></li>
+                <li class="ad">Compact A&ndash;Z dictionary list</li>
+                <li class="hk">speech models · optional downloads</li>
+                <li class="ad">Parakeet v2 and v3 (Core ML)</li>
+                <li class="ad">Whisper Large v3 Turbo, English-first</li>
+                <li class="ct">None bundled</li>
+                <li class="hk">listening</li>
+                <li class="ad">Aurora gradient in the HUD</li>
+              </ul>
+              <p class="dv-foot"><a href="#v040-h">Full v0.4.0 notes <span aria-hidden="true">↓</span></a><a href="https://github.com/voxloom-app/voxloom/compare/v0.3.0...v0.4.0">Compare on GitHub <span aria-hidden="true">↗</span></a></p>
+            </div>
+            <div class="dv-panel p030">
+              <p class="dv-range"><b>v0.2.0 → v0.3.0</b><span>Nov 4, 2026</span></p>
+              <ul class="dv-lines">
+                <li class="hk">dictionary</li>
+                <li class="ad">Dictionary spellings apply even with cleanup off</li>
+                <li class="hk">cleanup · optional, experimental</li>
+                <li class="dl"><del>Manual Import</del></li>
+                <li class="ad">Download Qwen3 0.6B from Settings (397 MB)</li>
+                <li class="ad">Size and SHA-256 checked before use</li>
+                <li class="hk">messages · Clipboard fallback on</li>
+                <li class="ad">Paste dictation into Apple Messages</li>
+                <li class="ct">Never presses Send</li>
+                <li class="hk">listening pill</li>
+                <li class="ad">Stays above a visible Dock</li>
+              </ul>
+              <p class="dv-foot"><a href="#v030-h">Full v0.3.0 notes <span aria-hidden="true">↓</span></a><a href="https://github.com/voxloom-app/voxloom/compare/v0.2.0...v0.3.0">Compare on GitHub <span aria-hidden="true">↗</span></a></p>
+            </div>
+            <div class="dv-panel p020">
+              <p class="dv-range"><b>v0.1.0 → v0.2.0</b><span>Nov 3, 2026</span></p>
+              <ul class="dv-lines">
+                <li class="hk">transcription</li>
+                <li class="ad">Trailing silence trimmed before Whisper</li>
+                <li class="ad">Less hallucinated &ldquo;Thank you&rdquo; text on silence</li>
+                <li class="ad">Soft trail-offs cut off less often</li>
+                <li class="hk">shortcuts</li>
+                <li class="ad">Single-key shortcuts (needs Input Monitoring)</li>
+                <li class="hk">terminals · Clipboard fallback on</li>
+                <li class="ad">Paste into WezTerm, Alacritty, kitty, Ghostty and iTerm2</li>
+                <li class="ad">&ldquo;Copied. Press ⌘V to paste.&rdquo; when it falls back</li>
+              </ul>
+              <p class="dv-foot"><a href="#v020-h">Full v0.2.0 notes <span aria-hidden="true">↓</span></a><a href="https://github.com/voxloom-app/voxloom/compare/v0.1.0...v0.2.0">Compare on GitHub <span aria-hidden="true">↗</span></a></p>
+            </div>
+          </div>
+        </div>
+        <figcaption>Summarised from the full release notes below</figcaption>
+      </figure>
     </div>
-    <p class="ph">Full changelog: <a href="https://github.com/voxloom-app/voxloom/compare/v0.4.0...v0.5.0">v0.4.0...v0.5.0</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/voxloom-app/voxloom/releases">All releases</a></p>
   </section>
-  <section class="card" aria-labelledby="v040-h">
-    <small>2026-11-07 · BETA</small><h2 class="h3" id="v040-h">Voxloom v0.4.0</h2>
-    <p>A smarter dictionary, more speech models, and a new listening look.</p>
-    <h3 class="h4">What&rsquo;s changed</h3>
-    <ul>
-      <li>Smarter dictionary: your Word dictionary now steers transcription. Terms are passed to Whisper as hints and fixed in context during cleanup (<a href="https://github.com/voxloom-app/voxloom/pull/155">#155</a>, <a href="https://github.com/voxloom-app/voxloom/pull/156">#156</a>).</li>
-      <li>A compact A&ndash;Z dictionary list replaces the term tiles (<a href="https://github.com/voxloom-app/voxloom/pull/165">#165</a>).</li>
-      <li>More speech models: optional Parakeet v2 and v3 (Core ML) (<a href="https://github.com/voxloom-app/voxloom/pull/160">#160</a>) and an English-first Whisper Large v3 Turbo (<a href="https://github.com/voxloom-app/voxloom/pull/165">#165</a>). Speech models are optional downloads; none are bundled.</li>
-      <li>An Aurora gradient in the HUD while listening and processing (<a href="https://github.com/voxloom-app/voxloom/pull/157">#157</a>).</li>
-    </ul>
-    <p class="ph">Local cleanup remains optional and experimental. macOS only, no auto-update. <a href="download.html#cleanup-h">Cleanup setup</a>.</p>
-    <div class="row">
-      <a class="btn" href="https://github.com/voxloom-app/voxloom/releases/download/v0.4.0/Voxloom_0.4.0_macos_universal.dmg">Download v0.4.0 (.dmg)</a>
-      <a class="btn ghost" href="https://github.com/voxloom-app/voxloom/releases/tag/v0.4.0">Release page</a>
+  <div class="wrap trust lg-notes">
+  <p class="lg-notes-cap"><b>Release notes</b> · newest first</p>
+  <div class="thread">
+  <section class="rel latest" aria-labelledby="v050-h">
+    <div class="rel-meta">
+      <small>2026-11-19 · BETA</small><h2 class="rel-v" id="v050-h">Voxloom v0.5.0</h2>
+      <p class="rel-flag">Latest release</p>
+      <a class="btn" href="get-mac.html">Download v0.5.0 for macOS</a>
+      <p class="rel-compat">macOS 13.1+ · Apple silicon &amp; Intel</p>
     </div>
-    <p class="ph">Full changelog: <a href="https://github.com/voxloom-app/voxloom/compare/v0.3.0...v0.4.0">v0.3.0...v0.4.0</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.4.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/voxloom-app/voxloom/releases">All releases</a></p>
-  </section>
-  <section class="card" aria-labelledby="v030-h">
-    <small>2026-11-04 · BETA</small><h2 class="h3" id="v030-h">Voxloom v0.3.0</h2>
-    <p>Dictionary spelling, simpler local cleanup setup, and dictation into Apple Messages.</p>
-    <p>This build is signed with a Developer ID and notarized by Apple.</p>
-    <h3 class="h4">What&rsquo;s changed</h3>
-    <ul>
-      <li>Dictionary spellings are applied to matching words even with local cleanup off: for example, &ldquo;chat gpt&rdquo; becomes <code>ChatGPT</code> when saved that way. Matching handles case, spaces and hyphens; it does not guarantee a fix for every misheard word (<a href="https://github.com/voxloom-app/voxloom/pull/149">#149</a>).</li>
-      <li>Download the optional Qwen3 0.6B cleanup model from Settings (397 MB), with progress and Cancel, instead of needing to fetch the file by hand. Voxloom checks its size and SHA-256 before use (<a href="https://github.com/voxloom-app/voxloom/pull/152">#152</a>).</li>
-      <li>Cleanup setup now uses Download instead of manual Import. A previously imported compatible model stays installed (<a href="https://github.com/voxloom-app/voxloom/pull/154">#154</a>).</li>
-      <li>Paste dictation into Apple Messages when Clipboard fallback is enabled; Voxloom never presses Send (<a href="https://github.com/voxloom-app/voxloom/pull/148">#148</a>).</li>
-      <li>Keep the listening pill above a visible Dock (<a href="https://github.com/voxloom-app/voxloom/pull/151">#151</a>).</li>
-    </ul>
-    <p class="ph">Local cleanup remains optional and experimental. macOS only, no auto-update. <a href="download.html#cleanup-h">Cleanup setup</a>.</p>
-    <div class="row">
-      <a class="btn" href="https://github.com/voxloom-app/voxloom/releases/download/v0.3.0/Voxloom_0.3.0_macos_universal.dmg">Download v0.3.0 (.dmg)</a>
-      <a class="btn ghost" href="https://github.com/voxloom-app/voxloom/releases/tag/v0.3.0">Release page</a>
+    <div class="rel-body">
+      <p class="rel-sum">A guided first run, dictation into many more apps, and one fewer permission.</p>
+      <p class="rel-signed">This build is signed with a Developer ID and notarized by Apple.</p>
+      <h3 class="h4">What&rsquo;s changed</h3>
+      <ul>
+        <li><b>Guided setup for new users:</b> Voxloom walks you through the Microphone and Accessibility permissions, a speech model download (Whisper Base English, about 148 MB, is recommended and starts only when you choose), your shortcut, and two practice tries (hold to talk, and double-tap for hands-free). People who have already set up Voxloom aren&rsquo;t sent back through it (<a href="https://github.com/voxloom-app/voxloom/pull/174">#174</a>, <a href="https://github.com/voxloom-app/voxloom/pull/179">#179</a>, <a href="https://github.com/voxloom-app/voxloom/pull/180">#180</a>, <a href="https://github.com/voxloom-app/voxloom/pull/181">#181</a>, <a href="https://github.com/voxloom-app/voxloom/pull/183">#183</a>).</li>
+        <li><b>Dictation works in many more apps.</b> With Clipboard fallback on (the default), Voxloom pastes your text into the app you were in when you finished speaking, then puts your previous clipboard back. It skips password fields macOS marks as secure and never presses Send. If an app can&rsquo;t take the text safely, Voxloom copies it so you can paste it yourself (<a href="https://github.com/voxloom-app/voxloom/pull/195">#195</a>).</li>
+        <li><b>One fewer permission:</b> Voxloom no longer needs Input Monitoring. Accessibility covers your shortcut and Esc to cancel (<a href="https://github.com/voxloom-app/voxloom/pull/172">#172</a>).</li>
+        <li><b>Settings → Privacy → Licenses → Third-Party Notices</b> lists the open-source code behind text insertion, and Voxloom is now MIT licensed (<a href="https://github.com/voxloom-app/voxloom/pull/195">#195</a>, <a href="https://github.com/voxloom-app/voxloom/pull/173">#173</a>).</li>
+        <li><b>Dictating into Voxloom&rsquo;s own text fields</b>, such as the dictionary search box, now works (<a href="https://github.com/voxloom-app/voxloom/pull/167">#167</a>).</li>
+        <li><b>Cleanup keeps your newest dictionary words</b> when the list is long (<a href="https://github.com/voxloom-app/voxloom/pull/168">#168</a>), long dictionary lists no longer collapse their footer (<a href="https://github.com/voxloom-app/voxloom/pull/170">#170</a>), and Voxloom refuses unsafe special characters in dictated text before typing them (<a href="https://github.com/voxloom-app/voxloom/pull/169">#169</a>).</li>
+      </ul>
+      <p class="ph">Local cleanup remains optional and experimental. macOS only, no auto-update. <a href="download.html#cleanup-h">Cleanup setup</a>.</p>
+      <p class="rel-files">Direct from GitHub: <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.dmg">.dmg</a> · <a href="https://github.com/voxloom-app/voxloom/releases/tag/v0.5.0">Release page</a> · Full changelog: <a href="https://github.com/voxloom-app/voxloom/compare/v0.4.0...v0.5.0">v0.4.0...v0.5.0</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.5.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/voxloom-app/voxloom/releases">All releases</a></p>
     </div>
-    <p class="ph">Full changelog: <a href="https://github.com/voxloom-app/voxloom/compare/v0.2.0...v0.3.0">v0.2.0...v0.3.0</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.3.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/voxloom-app/voxloom/releases">All releases</a></p>
   </section>
-  <section class="card" aria-labelledby="v020-h">
-    <small>2026-11-03 · BETA</small><h2 class="h3" id="v020-h">Voxloom v0.2.0</h2>
-    <p>This build is signed with a Developer ID and notarized by Apple.</p>
-    <h3 class="h4">What&rsquo;s changed</h3>
-    <ul>
-      <li>Reduced hallucinated &quot;Thank you&quot; text on silence at the end of a recording: trailing silence is now trimmed before Whisper (<a href="https://github.com/voxloom-app/voxloom/pull/132">#132</a>)</li>
-      <li>Soft trail-offs at the end of a recording are cut off less often by the trailing-silence trim (<a href="https://github.com/voxloom-app/voxloom/pull/137">#137</a>)</li>
-      <li>Single-key shortcuts: you can record one key (Right ⌥, ⌃, ⌘ or ⇧, or F13–F19) as your dictation shortcut in Settings (needs Input Monitoring) (<a href="https://github.com/voxloom-app/voxloom/pull/142">#142</a>, <a href="https://github.com/voxloom-app/voxloom/pull/143">#143</a>, <a href="https://github.com/voxloom-app/voxloom/pull/144">#144</a>)</li>
-      <li>When dictation falls back to Copy in a terminal app, the message now reads &ldquo;Copied. Press ⌘V to paste.&rdquo; (<a href="https://github.com/voxloom-app/voxloom/pull/145">#145</a>)</li>
-      <li>Dictation can now be pasted into WezTerm, Alacritty, kitty, Ghostty and iTerm2 (with Clipboard fallback on) (<a href="https://github.com/voxloom-app/voxloom/pull/147">#147</a>)</li>
-    </ul>
-    <h3 class="h4">Known limitations</h3>
-    <ul>
-      <li>macOS 13.1 (Ventura) or later only. Windows and Linux aren&rsquo;t supported yet.</li>
-      <li>No auto-update; download new versions from the Releases page.</li>
-      <li>The Whisper model is not bundled; download it separately.</li>
-    </ul>
-    <div class="row">
-      <a class="btn" href="https://github.com/voxloom-app/voxloom/releases/download/v0.2.0/Voxloom_0.2.0_macos_universal.dmg">Download v0.2.0 (.dmg)</a>
-      <a class="btn ghost" href="https://github.com/voxloom-app/voxloom/releases/tag/v0.2.0">Release page</a>
+  <section class="rel" aria-labelledby="v040-h">
+    <div class="rel-meta">
+      <small>2026-11-07 · BETA</small><h2 class="rel-v" id="v040-h">Voxloom v0.4.0</h2>
+      <a class="btn ghost rel-old" href="https://github.com/voxloom-app/voxloom/releases/download/v0.4.0/Voxloom_0.4.0_macos_universal.dmg">Download v0.4.0 (.dmg)</a>
     </div>
-    <p class="ph">Full changelog: <a href="https://github.com/voxloom-app/voxloom/compare/v0.1.0...v0.2.0">v0.1.0...v0.2.0</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.2.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/voxloom-app/voxloom/releases">All releases</a></p>
+    <div class="rel-body">
+      <p class="rel-sum">A smarter dictionary, more speech models, and a new listening look.</p>
+      <h3 class="h4">What&rsquo;s changed</h3>
+      <ul>
+        <li><b>Smarter dictionary:</b> your Word dictionary now steers transcription. Terms are passed to Whisper as hints and fixed in context during cleanup (<a href="https://github.com/voxloom-app/voxloom/pull/155">#155</a>, <a href="https://github.com/voxloom-app/voxloom/pull/156">#156</a>).</li>
+        <li><b>A compact A&ndash;Z dictionary list</b> replaces the term tiles (<a href="https://github.com/voxloom-app/voxloom/pull/165">#165</a>).</li>
+        <li><b>More speech models:</b> optional Parakeet v2 and v3 (Core ML) (<a href="https://github.com/voxloom-app/voxloom/pull/160">#160</a>) and an English-first Whisper Large v3 Turbo (<a href="https://github.com/voxloom-app/voxloom/pull/165">#165</a>). Speech models are optional downloads; none are bundled.</li>
+        <li><b>An Aurora gradient in the HUD</b> while listening and processing (<a href="https://github.com/voxloom-app/voxloom/pull/157">#157</a>).</li>
+      </ul>
+      <p class="ph">Local cleanup remains optional and experimental. macOS only, no auto-update. <a href="download.html#cleanup-h">Cleanup setup</a>.</p>
+      <p class="rel-files"><a href="https://github.com/voxloom-app/voxloom/releases/tag/v0.4.0">Release page</a> · Full changelog: <a href="https://github.com/voxloom-app/voxloom/compare/v0.3.0...v0.4.0">v0.3.0...v0.4.0</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.4.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/voxloom-app/voxloom/releases">All releases</a></p>
+    </div>
   </section>
+  <section class="rel" aria-labelledby="v030-h">
+    <div class="rel-meta">
+      <small>2026-11-04 · BETA</small><h2 class="rel-v" id="v030-h">Voxloom v0.3.0</h2>
+      <a class="btn ghost rel-old" href="https://github.com/voxloom-app/voxloom/releases/download/v0.3.0/Voxloom_0.3.0_macos_universal.dmg">Download v0.3.0 (.dmg)</a>
+    </div>
+    <div class="rel-body">
+      <p class="rel-sum">Dictionary spelling, simpler local cleanup setup, and dictation into Apple Messages.</p>
+      <p class="rel-signed">This build is signed with a Developer ID and notarized by Apple.</p>
+      <h3 class="h4">What&rsquo;s changed</h3>
+      <ul>
+        <li><b>Dictionary spellings are applied</b> to matching words even with local cleanup off: for example, &ldquo;chat gpt&rdquo; becomes <code>ChatGPT</code> when saved that way. Matching handles case, spaces and hyphens; it does not guarantee a fix for every misheard word (<a href="https://github.com/voxloom-app/voxloom/pull/149">#149</a>).</li>
+        <li><b>Download the optional Qwen3 0.6B cleanup model</b> from Settings (397 MB), with progress and Cancel, instead of needing to fetch the file by hand. Voxloom checks its size and SHA-256 before use (<a href="https://github.com/voxloom-app/voxloom/pull/152">#152</a>).</li>
+        <li><b>Cleanup setup now uses Download</b> instead of manual Import. A previously imported compatible model stays installed (<a href="https://github.com/voxloom-app/voxloom/pull/154">#154</a>).</li>
+        <li><b>Paste dictation into Apple Messages</b> when Clipboard fallback is enabled; Voxloom never presses Send (<a href="https://github.com/voxloom-app/voxloom/pull/148">#148</a>).</li>
+        <li><b>Keep the listening pill above a visible Dock</b> (<a href="https://github.com/voxloom-app/voxloom/pull/151">#151</a>).</li>
+      </ul>
+      <p class="ph">Local cleanup remains optional and experimental. macOS only, no auto-update. <a href="download.html#cleanup-h">Cleanup setup</a>.</p>
+      <p class="rel-files"><a href="https://github.com/voxloom-app/voxloom/releases/tag/v0.3.0">Release page</a> · Full changelog: <a href="https://github.com/voxloom-app/voxloom/compare/v0.2.0...v0.3.0">v0.2.0...v0.3.0</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.3.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/voxloom-app/voxloom/releases">All releases</a></p>
+    </div>
+  </section>
+  <section class="rel" aria-labelledby="v020-h">
+    <div class="rel-meta">
+      <small>2026-11-03 · BETA</small><h2 class="rel-v" id="v020-h">Voxloom v0.2.0</h2>
+      <a class="btn ghost rel-old" href="https://github.com/voxloom-app/voxloom/releases/download/v0.2.0/Voxloom_0.2.0_macos_universal.dmg">Download v0.2.0 (.dmg)</a>
+    </div>
+    <div class="rel-body">
+      <p class="rel-signed">This build is signed with a Developer ID and notarized by Apple.</p>
+      <h3 class="h4">What&rsquo;s changed</h3>
+      <ul>
+        <li><b>Reduced hallucinated &quot;Thank you&quot; text</b> on silence at the end of a recording: trailing silence is now trimmed before Whisper (<a href="https://github.com/voxloom-app/voxloom/pull/132">#132</a>)</li>
+        <li><b>Soft trail-offs</b> at the end of a recording are cut off less often by the trailing-silence trim (<a href="https://github.com/voxloom-app/voxloom/pull/137">#137</a>)</li>
+        <li><b>Single-key shortcuts:</b> you can record one key (Right ⌥, ⌃, ⌘ or ⇧, or F13–F19) as your dictation shortcut in Settings (needs Input Monitoring) (<a href="https://github.com/voxloom-app/voxloom/pull/142">#142</a>, <a href="https://github.com/voxloom-app/voxloom/pull/143">#143</a>, <a href="https://github.com/voxloom-app/voxloom/pull/144">#144</a>)</li>
+        <li><b>When dictation falls back to Copy in a terminal app</b>, the message now reads &ldquo;Copied. Press ⌘V to paste.&rdquo; (<a href="https://github.com/voxloom-app/voxloom/pull/145">#145</a>)</li>
+        <li><b>Dictation can now be pasted into WezTerm, Alacritty, kitty, Ghostty and iTerm2</b> (with Clipboard fallback on) (<a href="https://github.com/voxloom-app/voxloom/pull/147">#147</a>)</li>
+      </ul>
+      <h3 class="h4">Known limitations</h3>
+      <ul>
+        <li>macOS 13.1 (Ventura) or later only. Windows and Linux aren&rsquo;t supported yet.</li>
+        <li>No auto-update; download new versions from the Releases page.</li>
+        <li>The Whisper model is not bundled; download it separately.</li>
+      </ul>
+      <p class="rel-files"><a href="https://github.com/voxloom-app/voxloom/releases/tag/v0.2.0">Release page</a> · Full changelog: <a href="https://github.com/voxloom-app/voxloom/compare/v0.1.0...v0.2.0">v0.1.0...v0.2.0</a> · <a href="https://github.com/voxloom-app/voxloom/releases/download/v0.2.0/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/voxloom-app/voxloom/releases">All releases</a></p>
+    </div>
+  </section>
+  </div>
+  <section class="t-end" aria-labelledby="end-h">
+    <div><p class="t-eyebrow">Latest · v0.5.0 · November 19, 2026</p>
+      <h2 id="end-h">Done reading? <em>Start talking.</em></h2>
+      <p>Hold Control + Shift + Space and talk. Let go: Whisper transcribes on your Mac and your words land at the cursor. Guided setup takes you through <a href="download.html#inst-h">the four first-run steps</a>.</p></div>
+    <div class="t-get"><a class="btn" href="get-mac.html">Download v0.5.0 for macOS</a>
+      <p>macOS 13.1+ · Apple silicon &amp; Intel · Notarized by Apple</p>
+      <p><span class="badge beta">Beta</span> · expect rough edges · <a href="https://github.com/voxloom-app/voxloom/issues">Report issues</a></p></div>
+  </section>
+  </div>
 </main>
 <footer class="wrap">
   <span class="up">Voxloom</span>
-  <a href="download.html">Download</a>
+  <a href="download.html">Install guide</a>
   <a href="privacy.html">Privacy</a>
   <a href="changelog.html">Changelog</a>
   <a href="https://github.com/voxloom-app/voxloom">GitHub</a>
