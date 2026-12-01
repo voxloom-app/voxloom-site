@@ -1,0 +1,166 @@
+{
+  "generated": "2026-12-01T22:26:13.789Z",
+  "note": "get-mac.html was served with the auto-download script and noscript refresh removed so the page could be captured. reduced motion on. widths: 1440 (desktop) and 390 (mobile).",
+  "log": [
+    {
+      "file": "index-desktop-dark-full.png",
+      "fold": "index-desktop-dark-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 1874,
+      "overflow": false
+    },
+    {
+      "file": "download-desktop-dark-full.png",
+      "fold": "download-desktop-dark-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 3380,
+      "overflow": false
+    },
+    {
+      "file": "get-mac-desktop-dark-full.png",
+      "fold": "get-mac-desktop-dark-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 1922,
+      "overflow": false
+    },
+    {
+      "file": "privacy-desktop-dark-full.png",
+      "fold": "privacy-desktop-dark-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 3632,
+      "overflow": false
+    },
+    {
+      "file": "changelog-desktop-dark-full.png",
+      "fold": "changelog-desktop-dark-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 5510,
+      "overflow": false
+    },
+    {
+      "file": "index-mobile-dark-full.png",
+      "fold": "index-mobile-dark-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 2379,
+      "overflow": false
+    },
+    {
+      "file": "download-mobile-dark-full.png",
+      "fold": "download-mobile-dark-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 5568,
+      "overflow": false
+    },
+    {
+      "file": "get-mac-mobile-dark-full.png",
+      "fold": "get-mac-mobile-dark-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 3412,
+      "overflow": false
+    },
+    {
+      "file": "privacy-mobile-dark-full.png",
+      "fold": "privacy-mobile-dark-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 5241,
+      "overflow": false
+    },
+    {
+      "file": "changelog-mobile-dark-full.png",
+      "fold": "changelog-mobile-dark-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 9730,
+      "overflow": false
+    },
+    {
+      "file": "index-desktop-light-full.png",
+      "fold": "index-desktop-light-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 1874,
+      "overflow": false
+    },
+    {
+      "file": "download-desktop-light-full.png",
+      "fold": "download-desktop-light-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 3380,
+      "overflow": false
+    },
+    {
+      "file": "get-mac-desktop-light-full.png",
+      "fold": "get-mac-desktop-light-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 1922,
+      "overflow": false
+    },
+    {
+      "file": "privacy-desktop-light-full.png",
+      "fold": "privacy-desktop-light-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 3632,
+      "overflow": false
+    },
+    {
+      "file": "changelog-desktop-light-full.png",
+      "fold": "changelog-desktop-light-fold.png",
+      "w": 1440,
+      "sw": 1440,
+      "sh": 5510,
+      "overflow": false
+    },
+    {
+      "file": "index-mobile-light-full.png",
+      "fold": "index-mobile-light-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 2379,
+      "overflow": false
+    },
+    {
+      "file": "download-mobile-light-full.png",
+      "fold": "download-mobile-light-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 5568,
+      "overflow": false
+    },
+    {
+      "file": "get-mac-mobile-light-full.png",
+      "fold": "get-mac-mobile-light-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 3412,
+      "overflow": false
+    },
+    {
+      "file": "privacy-mobile-light-full.png",
+      "fold": "privacy-mobile-light-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 5241,
+      "overflow": false
+    },
+    {
+      "file": "changelog-mobile-light-full.png",
+      "fold": "changelog-mobile-light-fold.png",
+      "w": 390,
+      "sw": 390,
+      "sh": 9730,
+      "overflow": false
+    }
+  ]
+}
