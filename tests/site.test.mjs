@@ -215,9 +215,9 @@ test('build publishes only the website, never local tokens, docs or scripts', ()
   const result = spawnSync(process.execPath, ['scripts/build.mjs'], { cwd: root, encoding: 'utf8', env });
   assert.equal(result.status, 0, result.stderr);
   const expected = [
-    ...pages, 'base.css', 'home.css', 'install.css', 'trust.css', 'privacy.css', 'changelog.css', 'assets/software-box.svg', 'assets/mic-engraving.svg', 'favicon.ico', 'favicon.svg',
+    ...pages, 'base.css', 'home.css', 'install.css', 'trust.css', 'privacy.css', 'changelog.css', 'assets/mic-engraving.svg', 'favicon.ico', 'favicon.svg',
     'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
-    'manifest.webmanifest', 'assets/og.png', 'assets/shortcut.svg', 'assets/signal-engine.svg', 'assets/loom.svg', 'assets/dictation-press.svg', 'assets/postage.svg', 'assets/window-seat.svg', 'assets/draft-tape.svg',
+    'manifest.webmanifest', 'assets/og.png',
   ].sort();
   const actual = readdirSync(resolve(root, 'public'), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())

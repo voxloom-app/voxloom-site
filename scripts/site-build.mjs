@@ -4,9 +4,9 @@ import { dirname, resolve } from 'node:path';
 
 export const pages = ['index.html', 'download.html', 'get-mac.html', 'privacy.html', 'changelog.html'];
 export const files = [
-  ...pages, 'base.css', 'home.css', 'install.css', 'trust.css', 'privacy.css', 'changelog.css', 'assets/software-box.svg', 'assets/mic-engraving.svg', 'favicon.ico', 'favicon.svg',
+  ...pages, 'base.css', 'home.css', 'install.css', 'trust.css', 'privacy.css', 'changelog.css', 'assets/mic-engraving.svg', 'favicon.ico', 'favicon.svg',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
-  'manifest.webmanifest', 'assets/og.png', 'assets/shortcut.svg', 'assets/signal-engine.svg', 'assets/loom.svg', 'assets/dictation-press.svg', 'assets/postage.svg', 'assets/window-seat.svg', 'assets/draft-tape.svg',
+  'manifest.webmanifest', 'assets/og.png',
 ];
 export const cardMark = '<!--voxloom-analytics-card-->';
 export const dateBefore = 'Last updated: November 19, 2026.';

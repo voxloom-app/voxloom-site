@@ -11,12 +11,15 @@ const dmg = `${repo}/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.dmg`
 const page = read('get-mac.html');
 const count = (html, text) => html.split(text).length - 1;
 
-test('DMG buttons on the homepage and download page go through get-mac.html', () => {
+test('DMG buttons on the homepage, download page and changelog go through get-mac.html', () => {
   const home = read('index.html');
   const download = read('download.html');
+  const changelog = read('changelog.html');
   assert.equal(count(home, 'href="get-mac.html">Download v0.5.0 for macOS</a>'), 2);
   assert.equal(count(download, '<a class="btn" href="get-mac.html">Download v0.5.0 (.dmg)</a>'), 1);
+  assert.equal(count(changelog, '<a class="btn" href="get-mac.html">Download v0.5.0 for macOS</a>'), 3);
   for (const html of [home, download]) assert.ok(!html.includes(`href="${dmg}"`));
+  assert.doesNotMatch(changelog, /<a class="btn[^"]*" href="[^"]*v0\.5\.0[^"]*\.dmg"/, 'a v0.5.0 button would skip the get-mac count');
 });
 
 test('the privacy preview submits no settings and offers a counted download', () => {

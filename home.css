@@ -86,42 +86,44 @@ a.btn.master:hover { background:#ceff84 }
 .ll-pause { display:none }
 
 @media (prefers-reduced-motion:no-preference) {
-  .ll .ll-scene { --d:calc(var(--k) * var(--S)); visibility:visible; animation:ll-scene var(--T) linear var(--d) infinite both }
-  .ll-scene .ll-line i::before { animation:ll-bar-in var(--T) linear calc(var(--d) + var(--p) * 1.1s) infinite both,ll-bar-out var(--T) ease-in calc(var(--d) + var(--p) * .42s) infinite both,ll-talk .44s ease-in-out calc(var(--n) * -.13s + var(--c) * -.07s) infinite alternate }
-  .ll-scene .ll-line i::after { animation:ll-let var(--T) cubic-bezier(.2,.8,.2,1) calc(var(--d) + var(--p) * .42s) infinite both }
-  .ll-scene .c0 { animation:ll-c0 var(--T) linear var(--d) infinite both,ll-blink 1.06s linear infinite }
-  .ll-scene .c1 { animation:ll-c1 var(--T) linear var(--d) infinite both,ll-blink 1.06s linear infinite }
-  .ll-tag { animation:ll-tag var(--T) ease-out var(--d) infinite both }
-  .ll-scene .mk::after { animation:ll-mk var(--T) ease-out var(--d) infinite both }
-  .ll::before { animation:ll-glow var(--S) ease-in-out infinite both }
-  .ll-hud { animation:ll-hud var(--S) ease-out infinite both }
-  .ll-wave { animation:ll-talk .4s ease-in-out infinite alternate }
-  .h-listen { animation:ll-listen var(--S) linear infinite both }
-  .h-tx { animation:ll-tx var(--S) linear infinite both }
-  .ll-key { animation:ll-press var(--S) ease-out infinite both }
-  .ll-key::after { animation:ll-lit var(--S) ease-out infinite both }
-  .say .c1 { animation:ll-blink 1.06s linear infinite }
-
-  /* Scene slot: 0–25% of T. 1% of T = 0.2 s. */
-  @keyframes ll-scene { 0% { opacity:0 } .75%,24.25% { opacity:1 } 25%,100% { opacity:0 } }
-  @keyframes ll-bar-in { 0%,1% { opacity:0 } 1.75%,24% { opacity:1 } 25%,100% { opacity:0 } }
-  @keyframes ll-bar-out { 0%,6.5% { scale:1 1 } 7.6%,8.2% { scale:1 .3 } 9.2%,100% { scale:.3 0 } }
-  @keyframes ll-talk { from { transform:scaleY(.3) } to { transform:scaleY(1) } }
-  @keyframes ll-let { 0%,8.4% { opacity:0; scale:.14 1.12; color:var(--lime) } 9.6% { opacity:1; scale:1 1; color:var(--lime) } 12.5%,24.25% { opacity:1; scale:1 1; color:var(--txt) } 25%,100% { opacity:0; scale:1 1; color:var(--txt) } }
-  @keyframes ll-c0 { 0%,8.4% { visibility:visible } 8.5%,100% { visibility:hidden } }
-  @keyframes ll-c1 { 0%,11.6% { visibility:hidden } 11.75%,24.9% { visibility:visible } 25%,100% { visibility:hidden } }
-  @keyframes ll-blink { 0%,55% { opacity:1 } 56%,100% { opacity:0 } }
-  @keyframes ll-tag { 0%,11.25% { opacity:0; translate:0 5px } 12.25%,24.25% { opacity:1; translate:0 0 } 25%,100% { opacity:0; translate:0 0 } }
-  @keyframes ll-mk { 0%,12% { scale:0 1 } 13.5%,24.25% { scale:1 1 } 25%,100% { scale:0 1 } }
-  /* Shared per dictation (S). 1% of S = 0.05 s: press at 0.1 s, release at 1.3 s, HUD gone by 1.9 s. */
-  @keyframes ll-hud { 0%,2% { opacity:0; translate:0 8px } 5%,34% { opacity:1; translate:0 0 } 38%,100% { opacity:0; translate:0 4px } }
-  @keyframes ll-listen { 0%,26% { opacity:1 } 28%,100% { opacity:0 } }
-  @keyframes ll-tx { 0%,26% { opacity:0 } 28%,100% { opacity:1 } }
-  @keyframes ll-press { 0%,1.5% { translate:0 0 } 3.5%,26% { translate:0 3px } 29%,100% { translate:0 0 } }
-  @keyframes ll-lit { 0%,1.5% { opacity:0 } 3.5%,26% { opacity:1 } 30%,100% { opacity:0 } }
-  @keyframes ll-glow { 0%,2% { opacity:.45 } 8%,30% { opacity:1 } 40%,100% { opacity:.45 } }
-
+  /* The loop runs longer than 5 s, so it only plays where its Pause control works (WCAG 2.2.2).
+     Without :has() the first scene rests finished, as with reduced motion. */
   @supports selector(:has(*)) {
+    .ll .ll-scene { --d:calc(var(--k) * var(--S)); visibility:visible; animation:ll-scene var(--T) linear var(--d) infinite both }
+    .ll-scene .ll-line i::before { animation:ll-bar-in var(--T) linear calc(var(--d) + var(--p) * 1.1s) infinite both,ll-bar-out var(--T) ease-in calc(var(--d) + var(--p) * .42s) infinite both,ll-talk .44s ease-in-out calc(var(--n) * -.13s + var(--c) * -.07s) infinite alternate }
+    .ll-scene .ll-line i::after { animation:ll-let var(--T) cubic-bezier(.2,.8,.2,1) calc(var(--d) + var(--p) * .42s) infinite both }
+    .ll-scene .c0 { animation:ll-c0 var(--T) linear var(--d) infinite both,ll-blink 1.06s linear infinite }
+    .ll-scene .c1 { animation:ll-c1 var(--T) linear var(--d) infinite both,ll-blink 1.06s linear infinite }
+    .ll-tag { animation:ll-tag var(--T) ease-out var(--d) infinite both }
+    .ll-scene .mk::after { animation:ll-mk var(--T) ease-out var(--d) infinite both }
+    .ll::before { animation:ll-glow var(--S) ease-in-out infinite both }
+    .ll-hud { animation:ll-hud var(--S) ease-out infinite both }
+    .ll-wave { animation:ll-talk .4s ease-in-out infinite alternate }
+    .h-listen { animation:ll-listen var(--S) linear infinite both }
+    .h-tx { animation:ll-tx var(--S) linear infinite both }
+    .ll-key { animation:ll-press var(--S) ease-out infinite both }
+    .ll-key::after { animation:ll-lit var(--S) ease-out infinite both }
+    .say .c1 { animation:ll-blink 1.06s linear infinite }
+
+    /* Scene slot: 0–25% of T. 1% of T = 0.2 s. */
+    @keyframes ll-scene { 0% { opacity:0 } .75%,24.25% { opacity:1 } 25%,100% { opacity:0 } }
+    @keyframes ll-bar-in { 0%,1% { opacity:0 } 1.75%,24% { opacity:1 } 25%,100% { opacity:0 } }
+    @keyframes ll-bar-out { 0%,6.5% { scale:1 1 } 7.6%,8.2% { scale:1 .3 } 9.2%,100% { scale:.3 0 } }
+    @keyframes ll-talk { from { transform:scaleY(.3) } to { transform:scaleY(1) } }
+    @keyframes ll-let { 0%,8.4% { opacity:0; scale:.14 1.12; color:var(--lime) } 9.6% { opacity:1; scale:1 1; color:var(--lime) } 12.5%,24.25% { opacity:1; scale:1 1; color:var(--txt) } 25%,100% { opacity:0; scale:1 1; color:var(--txt) } }
+    @keyframes ll-c0 { 0%,8.4% { visibility:visible } 8.5%,100% { visibility:hidden } }
+    @keyframes ll-c1 { 0%,11.6% { visibility:hidden } 11.75%,24.9% { visibility:visible } 25%,100% { visibility:hidden } }
+    @keyframes ll-blink { 0%,55% { opacity:1 } 56%,100% { opacity:0 } }
+    @keyframes ll-tag { 0%,11.25% { opacity:0; translate:0 5px } 12.25%,24.25% { opacity:1; translate:0 0 } 25%,100% { opacity:0; translate:0 0 } }
+    @keyframes ll-mk { 0%,12% { scale:0 1 } 13.5%,24.25% { scale:1 1 } 25%,100% { scale:0 1 } }
+    /* Shared per dictation (S). 1% of S = 0.05 s: press at 0.1 s, release at 1.3 s, HUD gone by 1.9 s. */
+    @keyframes ll-hud { 0%,2% { opacity:0; translate:0 8px } 5%,34% { opacity:1; translate:0 0 } 38%,100% { opacity:0; translate:0 4px } }
+    @keyframes ll-listen { 0%,26% { opacity:1 } 28%,100% { opacity:0 } }
+    @keyframes ll-tx { 0%,26% { opacity:0 } 28%,100% { opacity:1 } }
+    @keyframes ll-press { 0%,1.5% { translate:0 0 } 3.5%,26% { translate:0 3px } 29%,100% { translate:0 0 } }
+    @keyframes ll-lit { 0%,1.5% { opacity:0 } 3.5%,26% { opacity:1 } 30%,100% { opacity:0 } }
+    @keyframes ll-glow { 0%,2% { opacity:.45 } 8%,30% { opacity:1 } 40%,100% { opacity:.45 } }
+
     .ll-pause { cursor:pointer; flex:none; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 15px 8px 12px; border:1px solid #66756b; border-radius:99px; background:#121a15; color:#e6ede8; font-size:13px; font-weight:600 }
     .ll-pause:hover { border-color:var(--lime); color:var(--lime) }
     .ll-pause:has(:focus-visible) { outline:2px solid var(--cyan); outline-offset:4px }
