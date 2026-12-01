@@ -239,6 +239,5 @@
 }
 @media (forced-colors:active) {
   .pm-flow > li + li::before,.pm-hf::before,.pm-hf::after { background:CanvasText }
-  .pm-seg input:checked + label { outline:2px solid Highlight }
   .t-end .btn,.rel-meta .btn { border:1px solid ButtonText }
 }

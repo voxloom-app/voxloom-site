@@ -143,7 +143,7 @@ test('v0.6 release notes cover merged changes and sit above v0.5', () => {
   assert.match(launch, /encrypted the next time it&rsquo;s saved/);
   assert.doesNotMatch(launch, /Linux/);
   assert.match(launch, /Clipboard fallback setting is gone/);
-  for (const url of [dmg, sums, `${repo}/releases/tag/v0.6.0`, `${repo}/compare/v0.5.0...v0.6.0`]) {
+  for (const url of [dmg, `${repo}/releases/download/v0.6.0/Voxloom_0.6.0_macos_universal.app.zip`, sums, `${repo}/releases/tag/v0.6.0`, `${repo}/compare/v0.5.0...v0.6.0`]) {
     assert.ok(launch.includes(`href="${url}"`), `missing ${url}`);
   }
   assert.ok(html.indexOf('id="v060-h"') < html.indexOf('id="v050-h"'));
@@ -176,7 +176,12 @@ test('privacy page describes the shared paste route', () => {
   assert.match(card, /restores your previous clipboard/);
   assert.match(card, /aren&rsquo;t marked secure/);
   assert.match(card, /advisory/);
+  assert.match(card, /On the paste route only/);
+  assert.match(card, /ordinary clipboard write with no markers/);
+  assert.match(card, /may sync to your other devices through Universal Clipboard/);
   assert.doesNotMatch(html, /pm-switch|cf-off|Flip Clipboard fallback|Turn Clipboard fallback off/);
+  assert.match(html, /<dt>Clipboard<\/dt>/);
+  assert.doesNotMatch(html, /Clipboard \(default\)/);
 });
 
 test('v0.4 release notes cover merged changes and sit above v0.3', () => {
@@ -227,6 +232,10 @@ test('privacy covers both local models, encrypted history and temporary clipboar
   assert.doesNotMatch(html, /the only download is a Whisper model|The one download: models/);
   assert.match(html, /Qwen3 0\.6B/);
   assert.match(html, /unsloth\/Qwen3-0\.6B-GGUF/);
+  assert.match(html, /Qwen3 4B/);
+  assert.match(html, /unsloth\/Qwen3-4B-Instruct-2507-GGUF/);
+  assert.match(html, /off by default/);
+  assert.match(html, /Mac only/);
   assert.match(html, /SHA-256/);
   assert.doesNotMatch(html, /upcoming|import it/i);
   assert.match(html, /raw and final transcript/);
