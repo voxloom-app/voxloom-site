@@ -32,17 +32,18 @@
 /* Controls live on the housing; the sheet always shows the effect of one dictation. */
 .receipt-machine { grid-area:machine; width:100%; max-width:468px; align-self:center; justify-self:end; margin:0; min-width:0 }
 .receipt-controls {
-  display:none; min-inline-size:0; position:relative; gap:5px; justify-content:center;
-  margin:0 4%; padding:36px 14px 14px; border:1px solid #4c5d53; border-bottom:0; border-radius:16px 16px 0 0;
+  display:none; min-inline-size:0; position:relative; gap:5px; justify-content:center; flex-wrap:wrap;
+  margin:0 4%; padding:52px 14px 14px; border:1px solid #4c5d53; border-bottom:0; border-radius:16px 16px 0 0;
   background:linear-gradient(#324039,#1b2620 42%,#15201b); box-shadow:inset 0 1px #71807555;
 }
 .receipt-controls legend { position:absolute; inset:12px 0 auto; width:100%; text-align:center; color:#d7e3d8; font-size:11px }
-.receipt-controls label { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid #66766b; border-radius:6px; background:#1c2922; padding:8px 12px; font:650 13px/1.2 var(--mono); color:#dce5de; cursor:pointer }
+.receipt-controls label { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid #66766b; border-radius:6px; background:#1c2922; padding:8px 12px; font:650 13px/1.2 var(--mono); color:#dce5de; cursor:pointer; max-width:100%; overflow-wrap:anywhere }
 .receipt-controls label:hover { border-color:#b6ff3c }
 .receipt-controls label:has(:checked) { color:#e4ffc6; border-color:#b6ff3c; background:#263820; box-shadow:inset 0 -2px #a2e03c }
 .receipt-controls label:has(:focus-visible) { outline:2px solid #3cf0ff; outline-offset:3px }
-.receipt-controls input { appearance:none; margin:0; width:11px; height:11px; border:1.5px solid currentColor; border-radius:50%; background:transparent; color:inherit }
+.receipt-controls input { flex:none; appearance:none; margin:0; width:11px; height:11px; border:1.5px solid currentColor; border-radius:50%; background:transparent; color:inherit }
 .receipt-controls input:checked { background:#b6ff3c; border-color:#b6ff3c; box-shadow:inset 0 0 0 2px #29371e }
+
 .receipt-mouth { position:relative; margin:0 2%; height:21px; border:1px solid #46584b; border-radius:5px; background:linear-gradient(#49564d,#212b24 40%,#16221a 80%,#36473a); box-shadow:0 2px 5px #0008 }
 .receipt-mouth::before { content:''; position:absolute; inset:5px 5%; border-radius:6px; background:#070b08; box-shadow:0 1px 0 #768279 }
 .receipt-sheet {
@@ -109,7 +110,7 @@
   .receipt-intro h1 { font-size:clamp(46px,15cqw,72px); margin:.18em 0 .2em }
   .receipt-intro > p:last-child { font-size:16px; line-height:1.4 }
   .receipt-machine { justify-self:start; max-width:440px }
-  .receipt-controls { margin-inline:1%; padding:29px 8px 9px }
+  .receipt-controls { margin-inline:1%; padding:44px 8px 9px }
   .receipt-controls legend { top:8px; font-size:10px }
   .receipt-controls label { font-size:12px; padding:8px 9px }
   .receipt-mouth { margin:0 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -33,6 +33,7 @@ function makeFixture(mutate) {
     copyFileSync(resolve(root, file), dest);
   }
   writeFileSync(resolve(out, 'SENTINEL'), 'keep');
+  cpSync(resolve(root, 'i18n'), resolve(dir, 'i18n'), { recursive: true });
   mutate?.(dir);
   return { dir, out };
 }
@@ -49,7 +50,7 @@ test('source privacy.html keeps the card behind a build marker and does not ship
   }
 });
 
-test('disabled build matches source, with only the analytics marker stripped from privacy.html', () => {
+test('disabled English build preserves source plus build-owned language navigation and metadata', () => {
   const { result, out } = build();
   try {
     assert.equal(result.status, 0, result.stderr);

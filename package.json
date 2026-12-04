@@ -9,6 +9,8 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "build": "node scripts/build.mjs",
+    "i18n": "node scripts/i18n-cli.mjs",
+    "qa:browser": "node scripts/browser-qa.mjs",
     "check": "npm test && bash scripts/check-placeholders.sh"
   }
 }

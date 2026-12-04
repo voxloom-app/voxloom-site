@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: scripts/rename.sh "NewName"   (works from any directory)
-# Replaces the product name (default "Voxloom") literally in root-level *.html and *.css:
+# Replaces the product name (default "Voxloom") literally in HTML/CSS, catalogs and build copy:
 # page text, <title>, and meta/social tags. Any characters are safe (& / \ $ etc.).
 # Leaves GitHub URLs (voxloom-app/voxloom, lowercase) untouched. Logo/footer are uppercased via CSS.
 # Images (og.png, favicons, apple-touch-icon) contain no product name, so need no change.
@@ -12,7 +12,7 @@ NEW="${1:?usage: $0 NewName}"; OLD="${OLD-Voxloom}"
 [ -n "$OLD" ] || die "OLD must not be empty"
 cd "$(dirname "$0")/.."
 shopt -s nullglob
-files=(./*.html ./*.css)
+files=(./*.html ./*.css ./i18n/*.json ./scripts/i18n.mjs ./scripts/site-copy.mjs ./scripts/site-build.mjs)
 [ ${#files[@]} -gt 0 ] || die "no .html/.css files found in $(pwd)"
 
 # 1) Preflight: every file must be readable and writable before anything is touched.

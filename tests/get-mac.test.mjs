@@ -3,9 +3,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { stripMarkers } from '../scripts/i18n.mjs';
+import { renderSite } from '../scripts/site-build.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const read = (page) => readFileSync(resolve(root, page), 'utf8');
+const read = (page) => stripMarkers(readFileSync(resolve(root, page), 'utf8'));
 const repo = 'https://github.com/voxloom-app/voxloom';
 const dmg = `${repo}/releases/download/v0.6.0/Voxloom_0.6.0_macos_universal.dmg`;
 const dmg050 = `${repo}/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.dmg`;
@@ -74,8 +76,7 @@ test('install guide and download handoff have a local, non-submitting practice f
   }
 });
 
-test('no sitemap or robots file lists get-mac.html', () => {
-  for (const file of readdirSync(root)) {
-    if (/^(sitemap.*\.xml|robots\.txt)$/.test(file)) assert.ok(!read(file).includes('get-mac'), file);
-  }
+test('no sitemap or robots file lists get-mac.html', async () => {
+  const built = await renderSite({ root });
+  for (const file of ['sitemap.xml', 'robots.txt']) assert.ok(!built[file].includes('get-mac'), file);
 });

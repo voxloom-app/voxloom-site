@@ -1,9 +1,14 @@
 import { readFileSync } from 'node:fs';
+import { safeOutput } from './output-path.mjs';
 import { copyFile, mkdir, readFile, rm, writeFile, access } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
+import { locales, extractMessages, loadCatalogs } from './i18n.mjs';
+import { analyticsCard, copy } from './site-copy.mjs';
+import { renderPage, sitemap, robots } from './localized-pages.mjs';
 
 export const pages = ['index.html', 'download.html', 'get-mac.html', 'privacy.html', 'changelog.html'];
 export const files = [
+  'language-preference.js',
   ...pages, 'base.css', 'home.css', 'install.css', 'trust.css', 'privacy.css', 'changelog.css', 'assets/mic-engraving.svg', 'favicon.ico', 'favicon.svg',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'manifest.webmanifest', 'assets/og.png',
@@ -15,14 +20,9 @@ export const cardMarkPattern = /^[ \t]*<!--voxloom-analytics-card-->\n?/m;
 
 export function expectedDisabledBytes(root, file) {
   const source = readFileSync(resolve(root, file));
-  if (file !== 'privacy.html') return source;
-  return Buffer.from(source.toString('utf8').replace(cardMarkPattern, ''));
+  if (!pages.includes(file)) return source;
+  return Buffer.from(renderPage(source.toString('utf8').replace(cardMarkPattern, ''), file, locales[0]));
 }
-
-const analyticsCard = `  <section class="card" aria-labelledby="site-analytics-h"><small>WEBSITE</small><h2 class="h3" id="site-analytics-h">This website, not the app</h2>
-    <p>The Voxloom website uses Vercel Web Analytics for aggregate page-view reports. Vercel's documentation says it does not use cookies, identifies visitors by a hash created from the incoming request that is automatically discarded after 24 hours, and collects the pages visited, referrer, approximate location, and browser, OS, and device type. The Voxloom app itself does not include this analytics script and sends nothing to this service.</p>
-  </section>
-`;
 
 export const analyticsSnippet = `<script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -77,19 +77,38 @@ export function applyAnalytics(html, enabled) {
   return built;
 }
 
-export async function buildSite({ root, output, flag: rawFlag }) {
+export function messagesFor(source) {
+  return [...new Set([...Object.values(source), analyticsCard, ...Object.values(copy)].flatMap(extractMessages))];
+}
+
+export async function renderSite({ root, flag: rawFlag }) {
   const enabled = resolveAnalyticsFlag(rawFlag);
   const source = await assertSourceReady(root);
-  const built = applyAnalytics(source, enabled);
+  const english = applyAnalytics(source, enabled);
+  const catalogs = loadCatalogs(root, messagesFor(source));
+  const built = {};
+  for (const locale of locales) for (const page of pages) {
+    built[locale.prefix ? `${locale.prefix}/${page}` : page] = renderPage(english[page], page, locale, catalogs[locale.tag]);
+  }
+  built['sitemap.xml'] = sitemap(pages);
+  built['robots.txt'] = robots;
+  return built;
+}
+
+export const outputFiles = () => [...files, ...locales.slice(1).flatMap(({ prefix }) => pages.map((p) => `${prefix}/${p}`)), 'sitemap.xml', 'robots.txt'];
+
+export async function buildSite({ root, output, flag: rawFlag }) {
+  output = safeOutput(root, output);
+  const built = await renderSite({ root, flag: rawFlag });
   await rm(output, { recursive: true, force: true });
-  for (const file of files) {
+  for (const file of outputFiles()) {
     const destination = resolve(output, file);
     await mkdir(dirname(destination), { recursive: true });
-    if (pages.includes(file)) {
+    if (Object.hasOwn(built, file)) {
       await writeFile(destination, built[file]);
     } else {
       await copyFile(resolve(root, file), destination);
     }
   }
-  console.log(`Built ${files.length} static files in public/.`);
+  console.log(`Built ${outputFiles().length} static files.`);
 }

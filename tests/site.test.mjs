@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { expectedDisabledBytes } from '../scripts/site-build.mjs';
+import { stripMarkers } from '../scripts/i18n.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const origin = 'https://voxloom.app';
@@ -41,7 +42,7 @@ const dmg050 = `${repo}/releases/download/v0.5.0/Voxloom_0.5.0_macos_universal.d
 const sums050 = `${repo}/releases/download/v0.5.0/SHA256SUMS`;
 const dmg040 = `${repo}/releases/download/v0.4.0/Voxloom_0.4.0_macos_universal.dmg`;
 const sums040 = `${repo}/releases/download/v0.4.0/SHA256SUMS`;
-const read = (page) => readFileSync(resolve(root, page), 'utf8');
+const read = (page) => stripMarkers(readFileSync(resolve(root, page), 'utf8'));
 
 test('download page is ready for v0.6.0 assets and install steps', () => {
   const html = read('download.html');
@@ -263,17 +264,21 @@ test('build publishes only the website, never local tokens, docs or scripts', ()
   delete env.VOXLOOM_ANALYTICS;
   const result = spawnSync(process.execPath, ['scripts/build.mjs'], { cwd: root, encoding: 'utf8', env });
   assert.equal(result.status, 0, result.stderr);
-  const expected = [
+  const sourceFiles = [
+    'language-preference.js',
     ...pages, 'base.css', 'home.css', 'install.css', 'trust.css', 'privacy.css', 'changelog.css', 'assets/mic-engraving.svg', 'favicon.ico', 'favicon.svg',
     'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
     'manifest.webmanifest', 'assets/og.png',
-  ].sort();
+  ];
+  const prefixes = ['fr', 'es', 'de', 'it', 'pt-br', 'ja', 'ko', 'zh-hans', 'zh-hant'];
+  const expected = [...sourceFiles, ...prefixes.flatMap((l) => pages.map((p) => `${l}/${p}`)), 'sitemap.xml', 'robots.txt'].sort();
   const actual = readdirSync(resolve(root, 'public'), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => resolve(entry.parentPath, entry.name).slice(resolve(root, 'public').length + 1))
     .sort();
   assert.deepEqual(actual, expected);
-  for (const file of expected) {
+  assert.equal(actual.length, 67);
+  for (const file of sourceFiles) {
     const built = readFileSync(resolve(root, 'public', file));
     assert.deepEqual(built, expectedDisabledBytes(root, file), `${file} disabled build must match source with the analytics marker stripped`);
   }

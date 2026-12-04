@@ -5,7 +5,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 rc=0
-grep -n -- PLACEHOLDER ./*.html ./*.css || rc=$?
+grep -n -- PLACEHOLDER ./*.html ./*.css ./i18n/*.json || rc=$?
 case $rc in
   0) echo "error: PLACEHOLDER markers remain (above). Fill them in before deploying." >&2; exit 1 ;;
   1) echo "OK: no PLACEHOLDER markers found."; exit 0 ;;
