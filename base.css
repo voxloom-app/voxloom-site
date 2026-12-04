@@ -107,6 +107,32 @@ code{font:14px ui-monospace,Menlo,monospace;color:#a1a1ad}
 }
 .studio-top .nav a:focus-visible{outline-color:#3cf0ff}
 
+/* Static language navigation: also reachable without JavaScript on phones. */
+.nav .language-link{display:inline-flex;align-items:center;gap:6px;flex:none;color:#a1a1ad;font-size:14px;text-decoration:none;white-space:nowrap}
+.nav .language-link:hover{color:#b6ff3c}
+footer{flex-wrap:wrap}
+.languages{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 20px;scroll-margin-top:96px}
+.languages a{display:inline-block;padding-block:5px}
+.languages a[aria-current]{font-weight:750;text-decoration-thickness:2px}
+.locale-note{flex-basis:100%;max-width:85ch;font-size:13px;line-height:1.6}
+@media(max-width:1100px){.language-link span:last-child{display:none}}
+@media(max-width:1050px){
+  .nav{position:static;height:auto;min-height:72px;flex-wrap:wrap;row-gap:5px;column-gap:16px;padding:10px 20px 7px}
+  .nav .links{order:3;width:100%;gap:18px;font-size:14px;flex-wrap:wrap}
+  .nav .links a{padding:3px 0}
+}
+
+/* System CJK fonts, upright accents and natural line breaking; no font requests. */
+html:lang(ja) body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;line-break:strict}
+html:lang(ko) body{font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+html:lang(zh-Hans) body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+html:lang(zh-Hant) body{font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:is(html:lang(ja),html:lang(ko),html:lang(zh)) :is(h1,h2){letter-spacing:0;line-height:1.15}
+:is(html:lang(ja),html:lang(ko),html:lang(zh)) :is(h1,h2) em,
+:is(html:lang(ja),html:lang(ko),html:lang(zh)) .closing h2 .say{font-family:inherit;font-style:normal;letter-spacing:0;line-height:1.15}
+:is(html:lang(ja),html:lang(ko),html:lang(zh)) .say .w{max-width:100%;white-space:normal}
+
+
 /* Smooth page-to-page navigation where supported; the nav bar stays put. */
 @media (prefers-reduced-motion:no-preference){
   @view-transition{navigation:auto}
