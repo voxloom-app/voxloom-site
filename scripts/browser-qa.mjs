@@ -1,6 +1,7 @@
 // Optional development QA. Supply an existing Playwright installation; no site dependency.
 // QA_OUTPUT must be an external evidence directory. Build public/ before running.
 import assert from 'node:assert/strict';
+import { runPickerQA, runPreferenceQA, pickerGeometry } from './language-browser-qa.mjs';
 import { createServer } from 'node:http';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -12,7 +13,7 @@ assert.ok(process.env.QA_OUTPUT && output !== root && !output.startsWith(root + 
 await mkdir(output, { recursive: true });
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href : 'playwright');
 const browser = await chromium.launch({ headless: true });
-const types = { '.html':'text/html', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.ico':'image/x-icon', '.webmanifest':'application/manifest+json' };
+const types = { '.js':'text/javascript', '.html':'text/html', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.ico':'image/x-icon', '.webmanifest':'application/manifest+json' };
 const server = createServer(async (req,res) => {
   const path = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   const file = resolve(root,'public','.'+(path === '/' ? '/index.html' : path));
@@ -28,9 +29,22 @@ const widths = (process.env.QA_WIDTHS || '1440,1024,800,390,360,320').split(',')
 const issues = [], receipts = [], errors = [], blocked = [], fonts = [];
 let screenshots = 0;
 try {
+  const picker = await runPickerQA(browser, base, output);
+  await writeFile(resolve(output, 'picker-qa.json'), JSON.stringify(picker, null, 2));
+  const preference = await runPreferenceQA(browser, base);
+  await writeFile(resolve(output, 'preference-qa.json'), JSON.stringify(preference, null, 2));
+  if (process.env.QA_PICKER_ONLY) { console.log(`${picker.length} picker cases passed`); } else {
   const context = await browser.newContext({ reducedMotion:'reduce', viewport:{width:1440,height:960} });
   await context.route('**/*', (route)=>{
-    if (!route.request().url().startsWith(base+'/')) { blocked.push(route.request().url()); return route.abort(); }
+    if (!route.request().url().startsWith(base+'/')) {
+      blocked.push(route.request().url());
+      // Layout checks must retain the handoff document after its real timer.
+      // Aborting a top-level navigation replaces it with a Chromium error page.
+      // A synthetic 204 consumes the intercepted attempt without downloading or
+      // replacing the document; redirect timing is exercised separately below.
+      if (route.request().isNavigationRequest() && route.request().url() === 'https://github.com/voxloom-app/voxloom/releases/download/v0.6.0/Voxloom_0.6.0_macos_universal.dmg') return route.fulfill({status:204,body:''});
+      return route.abort();
+    }
     return route.continue();
   });
   const page = await context.newPage();
@@ -42,7 +56,9 @@ try {
       for (const locale of locales) for (const file of pages) {
         const path = `/${locale ? locale+'/' : ''}${file}`;
         await page.goto(base+path,{waitUntil:'load'});
+        await page.waitForFunction(() => document.documentElement.dataset.languageReady === 'true');
         await page.evaluate(()=>document.fonts.ready);
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
         const result = await page.evaluate(()=>{
           const nav = document.querySelector('nav.nav');
           const anchors = [...nav.querySelectorAll('a')].map((a)=>({text:a.textContent.trim(),r:a.getBoundingClientRect().toJSON()}));
@@ -53,7 +69,7 @@ try {
           }
           const outside = anchors.filter(({r})=>r.left < -1 || r.right > innerWidth+1 || r.top < nav.getBoundingClientRect().top-1 || r.bottom > nav.getBoundingClientRect().bottom+1).map(({text})=>text);
           const clipped = [];
-          for (const element of document.querySelectorAll('.btn, .get, .language-link, h1, h2, .perm, .opt, .art-bar, .receipt-controls label')) {
+          for (const element of document.querySelectorAll('.btn, .get, h1, h2, .perm, .opt, .art-bar, .receipt-controls label')) {
             if (!element.checkVisibility({checkVisibilityCSS:true}) || !element.textContent.trim()) continue;
             const range = document.createRange(); range.selectNodeContents(element);
             const text = range.getBoundingClientRect(), r = element.getBoundingClientRect();
@@ -90,6 +106,10 @@ try {
         if (((file === 'index.html' || file === 'download.html') && ((width === 1440 && scheme === 'dark') || (width === 360 && scheme === 'light'))) || (locale === 'it' && file === 'privacy.html' && width === 320 && scheme === 'dark')) {
           await page.screenshot({path:resolve(output,`${locale||'en'}-${file}-${width}-${scheme}.png`)});
         }
+        assert.equal(await page.locator('#languages a:visible').count(),0);
+        assert.equal(await page.locator('.nav .language-link, .nav [hreflang]').count(),0);
+        receipt.picker = await pickerGeometry(page, width);
+        if (file === pages.at(-1) && locale === locales.at(-1)) await writeFile(resolve(output,'browser-qa-progress.json'),JSON.stringify({cases:receipts.length,issues,errors,receipts,blocked,fonts},null,2));
       }
     }
   }
@@ -99,10 +119,9 @@ try {
   await noJs.route('**/*',route=>route.request().url().startsWith(base+'/') ? route.continue() : route.abort());
   const plain = await noJs.newPage();
   await plain.goto(base+'/fr/privacy.html');
-  await plain.locator('.language-link').focus();
+  await plain.locator('#languages summary').focus();
   await plain.keyboard.press('Enter');
-  assert.ok(plain.url().endsWith('#languages'));
-  assert.equal(await plain.evaluate(()=>document.activeElement.id),'languages');
+  assert.equal(await plain.locator('#languages').evaluate(el=>el.open),true);
   await plain.locator('#languages a[lang="ja"]').click();
   assert.ok(plain.url().endsWith('/ja/privacy.html'));
   await plain.goto(base+'/de/download.html#practice-h');
@@ -113,7 +132,7 @@ try {
   await plain.locator('label.reel-pause').click();
   assert.equal(await plain.locator('#reel-pause').isChecked(),true);
   await plain.goto(base+'/ko/get-mac.html');
-  await plain.locator('.language-link').click();
+  await plain.locator('#languages summary').click();
   await plain.locator('#languages a[lang="fr"]').click();
   assert.ok(plain.url().endsWith('/fr/download.html'));
   await noJs.close();
@@ -137,4 +156,5 @@ try {
   await writeFile(resolve(output,'browser-qa.json'),JSON.stringify({cases:receipts.length,issues,errors,receipts,downloads,timing,blocked,fonts},null,2)+'\n');
   console.log(`${receipts.length} layout cases; ${issues.length} issues; no-JS navigation/practice/pause and both download paths exercised.`);
   assert.equal(issues.length,0,`See ${resolve(output,'browser-qa.json')}`);
+  }
 } finally { await browser.close(); await new Promise(done=>server.close(done)); }

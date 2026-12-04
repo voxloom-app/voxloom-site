@@ -73,8 +73,8 @@ test('French renders all five complete static pages with equivalent language nav
     assert.equal(typeof html, 'string', `missing French ${page}`);
     assert.match(html, /<html lang="fr"/);
     assert.ok(html.includes(`<link rel="canonical" href="https://voxloom.app/fr/${page}">`));
-    assert.match(html, /<nav[^>]+id="languages"/);
-    assert.match(html, /href="#languages"/);
+    assert.match(html, /<details[^>]+id="languages"/);
+    assert.match(html, /<summary aria-label="Langues: Français"/);
     assert.doesNotMatch(html, /data-t|data-en|data-opaque/);
     assert.doesNotMatch(html, /Hold Control \+ Shift \+ Space and talk|Voxloom transcribes on your Mac\. You choose/);
   }

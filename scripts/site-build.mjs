@@ -8,6 +8,7 @@ import { renderPage, sitemap, robots } from './localized-pages.mjs';
 
 export const pages = ['index.html', 'download.html', 'get-mac.html', 'privacy.html', 'changelog.html'];
 export const files = [
+  'language-preference.js',
   ...pages, 'base.css', 'home.css', 'install.css', 'trust.css', 'privacy.css', 'changelog.css', 'assets/mic-engraving.svg', 'favicon.ico', 'favicon.svg',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'manifest.webmanifest', 'assets/og.png',

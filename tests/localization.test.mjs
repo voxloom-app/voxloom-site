@@ -61,14 +61,19 @@ for (const [mode, built] of allModes.entries()) {
       assert.deepEqual(external(html), external(english), 'external destination changed');
       assert.deepEqual([...html.matchAll(/v\d+\.\d+\.\d+/g)].map(([v])=>v).sort(), [...english.matchAll(/v\d+\.\d+\.\d+/g)].map(([v])=>v).sort(), 'version changed');
       const languageNav = all.find((n) => n.attrs.id === 'languages');
-      assert.equal(languageNav.tag, 'nav');
-      assert.ok(languageNav.attrs['aria-label']);
+      assert.equal(languageNav.tag, 'details');
+      assert.ok(!Object.hasOwn(languageNav.attrs, 'open'));
+      const summary = nodes(html.slice(languageNav.start,languageNav.end)).find((n) => n.tag === 'summary');
+      assert.ok(summary.attrs['aria-label']);
       const languageLinks = nodes(html.slice(languageNav.start,languageNav.end)).filter((n) => n.tag === 'a');
       assert.equal(languageLinks.length, 10);
-      assert.deepEqual(languageLinks.map((n)=>[n.attrs.lang,n.attrs.hreflang,n.attrs.href]),choices.map(([language,pre])=>[language,language,pathFor(pre,page === 'get-mac.html' ? 'download.html' : page)]));
+      assert.deepEqual(languageLinks.map((n)=>[n.attrs.lang,n.attrs.hreflang,n.attrs.href]),choices.map(([language,pre])=>[language,language,pathFor(pre,page === 'get-mac.html' ? 'download.html' : page)+(language === 'en' ? '?lang=en' : '')]));
       assert.equal(languageLinks.filter((n) => n.attrs['aria-current']).length,1);
       assert.equal(languageLinks.find((n) => n.attrs['aria-current']).attrs.lang, tag);
-      assert.ok(all.some((n) => n.tag === 'a' && n.attrs.class === 'language-link' && n.attrs.href === '#languages'));
+      assert.equal(all.filter((n) => n.attrs.class === 'language-check').length, 1);
+      const header = all.find((n) => n.tag === 'nav' && n.attrs.class?.includes('nav'));
+      assert.doesNotMatch(html.slice(header.start, header.end), /language|hreflang|◎|globe/i);
+      assert.deepEqual(all.filter((n) => n.tag === 'script' && n.attrs.src && !n.attrs.src.startsWith('/_vercel/')).map((n) => [n.attrs.type,n.attrs.src]), [['module','/language-preference.js']]);
       for (const n of all) {
         for (const attr of ['href','src']) {
           const ref = n.attrs[attr]; if (!ref) continue;
@@ -107,7 +112,7 @@ for (const [mode, built] of allModes.entries()) {
       }
     });
   }
-  test(`${enabled ? 'enabled' : 'disabled'} build has exactly 50 pages, a 40-URL sitemap, robots and an exact 66-file allowlist`, () => {
+  test(`${enabled ? 'enabled' : 'disabled'} build has exactly 50 pages, a 40-URL sitemap, robots and an exact 67-file allowlist`, () => {
     assert.deepEqual(Object.keys(built).sort(), [...htmlFiles,'sitemap.xml','robots.txt'].sort());
     const locs = [...built['sitemap.xml'].matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url])=>url);
     assert.equal(locs.length,40); assert.equal(new Set(locs).size,40);

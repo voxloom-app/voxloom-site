@@ -1,4 +1,4 @@
-import { locales, translateHtml, stripMarkers, escapeHtml, decode, parseHtml, walk } from './i18n.mjs';
+import { locales, translateHtml, stripMarkers, escapeHtml, decode } from './i18n.mjs';
 import { copy } from './site-copy.mjs';
 export const origin = 'https://voxloom.app';
 export const pagePath = (locale, page) => locale.prefix ? `/${locale.prefix}/${page}` : page === 'index.html' ? '/' : `/${page}`;
@@ -42,14 +42,9 @@ export function renderPage(source, page, locale, catalog) {
   }
   const title = plain(snippet('language'));
   const navPage = page === 'get-mac.html' ? 'download.html' : page;
-  const navigation = `<nav id="languages" class="languages" aria-label="${escapeHtml(title)}" tabindex="-1">${locales.map((l) => `<a href="${pagePath(l, navPage)}" lang="${l.tag}" hreflang="${l.tag}"${l.tag === locale.tag ? ` aria-current="${page === 'get-mac.html' ? 'true' : 'page'}"` : ''}>${escapeHtml(l.name)}</a>`).join(' ')}</nav>`;
-  const headerLink = `<a class="language-link" href="#languages" aria-label="${escapeHtml(title)}"><span aria-hidden="true">◎</span> <span>${escapeHtml(locale.name)}</span></a>`;
-  let links;
-  walk(parseHtml(html), (node) => { if (node.attrs.class === 'links') links = node; });
-  if (!links) throw new Error(`${page} is missing header links`);
-  html = html.slice(0, links.innerEnd) + headerLink + html.slice(links.innerEnd);
+  const navigation = `<details id="languages" class="language-picker"><summary aria-label="${escapeHtml(title)}: ${escapeHtml(locale.name)}"><span lang="${locale.tag}">${escapeHtml(locale.name)}</span></summary><nav class="language-panel" aria-label="${escapeHtml(title)}">${locales.map((l) => `<a href="${pagePath(l, navPage)}${l.tag === 'en' ? '?lang=en' : ''}" lang="${l.tag}" hreflang="${l.tag}"${l.tag === locale.tag ? ` aria-current="${page === 'get-mac.html' ? 'true' : 'page'}"` : ''}><span>${escapeHtml(l.name)}</span>${l.tag === locale.tag ? '<span class="language-check" aria-hidden="true">✓</span>' : ''}</a>`).join('')}</nav></details>`;
   const note = localized ? snippet('note') + (page === 'privacy.html' ? `<p class="locale-note"><a href="/privacy.html" lang="en">${inner(snippet('reference'))}</a></p>` : '') : '';
-  return html.replace('</footer>', `${navigation}${note}</footer>`);
+  return html.replace('</footer>', `${navigation}${note}</footer>`).replace('</head>', '<script type="module" src="/language-preference.js"></script>\n</head>');
 }
 
 export function sitemap(pages) {

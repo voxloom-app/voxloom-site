@@ -265,6 +265,7 @@ test('build publishes only the website, never local tokens, docs or scripts', ()
   const result = spawnSync(process.execPath, ['scripts/build.mjs'], { cwd: root, encoding: 'utf8', env });
   assert.equal(result.status, 0, result.stderr);
   const sourceFiles = [
+    'language-preference.js',
     ...pages, 'base.css', 'home.css', 'install.css', 'trust.css', 'privacy.css', 'changelog.css', 'assets/mic-engraving.svg', 'favicon.ico', 'favicon.svg',
     'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
     'manifest.webmanifest', 'assets/og.png',
@@ -276,7 +277,7 @@ test('build publishes only the website, never local tokens, docs or scripts', ()
     .map((entry) => resolve(entry.parentPath, entry.name).slice(resolve(root, 'public').length + 1))
     .sort();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 66);
+  assert.equal(actual.length, 67);
   for (const file of sourceFiles) {
     const built = readFileSync(resolve(root, 'public', file));
     assert.deepEqual(built, expectedDisabledBytes(root, file), `${file} disabled build must match source with the analytics marker stripped`);
