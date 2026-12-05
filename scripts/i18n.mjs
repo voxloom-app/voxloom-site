@@ -128,16 +128,27 @@ export function validateCatalog(messages, catalog) {
   }
   for (const key of Object.keys(catalog)) if (!required.has(key)) throw new Error(`Unused translation: ${key}`);
 }
+// Catalog placeholders and bidi boundaries differ: e.g. {1} {2}+ is one OS requirement.
+const rtlIdentity = new RegExp(`(macOS[ \\u00a0]+\\d+(?:\\.\\d+)*\\+?|#\\d+|${technical.source})`, 'g');
+function isolateTechnicalText(text) {
+  return text.split(rtlIdentity).map((part, i) => i % 2
+    ? `<bdi lang="en" dir="ltr">${escapeHtml(part)}</bdi>` : escapeHtml(part)).join('');
+}
+
 function translateUnit(unit, value, rtl = false) {
-  const translated = value.split(/(\{\/?\d+\})/).map((part) => {
+  const isolate = rtl && !unit.attribute && !['title', 'textarea', 'script', 'style'].includes(unit.node.tag);
+  const renderText = isolate ? isolateTechnicalText : escapeHtml;
+  let text = '', translated = '';
+  for (const part of value.split(/(\{\/?\d+\})/)) {
     const m = part.match(/^\{(\/?)(\d+)\}$/);
-    if (!m) return escapeHtml(part);
+    if (!m) { text += part; continue; }
     const token = unit.tokens[Number(m[2]) - 1];
     if (!token) throw new Error(`Unknown placeholder ${part}`);
-    // Raw-text/RCDATA content cannot contain HTML isolation elements.
-    if (rtl && !unit.attribute && !['title','textarea','script','style'].includes(unit.node.tag) && !token.paired && !token.value.startsWith('<')) return `<bdi lang="en" dir="ltr">${escapeHtml(token.value)}</bdi>`;
-    return m[1] ? `</${token.value.match(/^<([\w:-]+)/)[1]}>` : token.value;
-  }).join('');
+    if (!token.paired && !token.value.startsWith('<')) { text += token.value; continue; }
+    translated += renderText(text) + (m[1] ? `</${token.value.match(/^<([\w:-]+)/)[1]}>` : token.value);
+    text = '';
+  }
+  translated += renderText(text);
   // An isolate must not split a flex caption into independently spaced items.
   // Keep the complete inline message together; icons/pseudo-elements keep their layout.
   const classes = (unit.node.attrs.class || '').split(' ');

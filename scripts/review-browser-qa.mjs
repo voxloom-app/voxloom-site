@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { locales } from './i18n.mjs';
-export async function runReviewQA(browser, base, output, groups = [1,2,3,4,5,6,7]) {
+import { checkRTLDetails } from './rtl-detail-qa.mjs';
+export async function runReviewQA(browser, base, output, groups = [1,2,3,4,5,6,7,8]) {
   const checks = [], errors = [];
   async function check(page, name, actual, verify) {
     try { verify(); checks.push({name, passed:true, actual}); }
@@ -142,7 +143,8 @@ export async function runReviewQA(browser, base, output, groups = [1,2,3,4,5,6,7
       });
       if(prefix==='ar' && width===320 && ['download.html','privacy.html','changelog.html'].includes(file))await page.locator(file==='download.html'?'.reel':file==='privacy.html'?'.pmap':'.dv').screenshot({path:resolve(output,`g7-${file}-${width}.png`)});
     }
-    if (groups.length===7) {
+    if (groups.includes(8)) await checkRTLDetails(load, check);
+    if ([1,2,3,4,5,6,7].every(group => groups.includes(group))) {
       // Nearby positive controls: retained English artwork/tracking stays intentionally Latin.
       await load('ar','download.html',320,640);
       const artwork=await page.locator('.cue-slip p').evaluate(el=>({text:el.textContent,dir:getComputedStyle(el).direction,spacing:getComputedStyle(el).letterSpacing,marked:el.hasAttribute('data-connected')}));

@@ -19,6 +19,14 @@ test('RTL rendering isolates nested English examples, opaque labels, keys, code 
   assert.doesNotMatch(rendered,/data-t|data-en|data-opaque/);
 });
 
+test('RTL identifiers keep their punctuation and related tokens together without changing the catalog contract', () => {
+  const source = '<p data-t>macOS 13.1+ · <a href="/pull/205">#205</a></p>';
+  const [key] = extractMessages(source);
+  assert.equal(key, '{1} {2}+ · {3}#{4}{/3}');
+  const result = translateHtml(source, {[key]: '{3}#{4}{/3} & <مرجع> · {1} {2}+'}, {rtl:true});
+  assert.equal(result, '<p><a href="/pull/205"><bdi lang="en" dir="ltr">#205</bdi></a> &amp; &lt;مرجع&gt; · <bdi lang="en" dir="ltr">macOS 13.1+</bdi></p>');
+});
+
 test('letter animation preserves complete graphemes and intact mode never splits connected writing', () => {
   assert.match(letterHtml('e\u0301!'),/data-l="é"/);
   assert.doesNotMatch(letterHtml('e\u0301!'),/data-l="́"/);
