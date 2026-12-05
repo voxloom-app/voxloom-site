@@ -71,22 +71,36 @@ export async function pickerGeometry(page, width) {
     const options = [...panel.querySelectorAll('a')].map(a => {
       // Scroll the panel only: document scrolling must not conceal a clipped popover.
       panel.scrollTop = a.offsetTop - 12;
-      const range = document.createRange(); range.selectNodeContents(a);
-      return {lang:a.lang,dir:getComputedStyle(a).direction,box:box(a),text:range.getBoundingClientRect().toJSON()};
+      const label = a.querySelector('span:first-child');
+      const range = document.createRange(); range.selectNodeContents(label);
+      const css = getComputedStyle(a), labelCss = getComputedStyle(label);
+      const check = a.querySelector('.language-check');
+      return {lang:a.lang,dir:css.direction,box:box(a),text:range.getBoundingClientRect().toJSON(),
+        label:box(label),labelDirection:labelCss.direction,labelAlign:labelCss.textAlign,
+        contentLeft:a.getBoundingClientRect().left + a.clientLeft + parseFloat(css.paddingLeft),
+        contentRight:a.getBoundingClientRect().right - a.clientLeft - parseFloat(css.paddingRight),
+        check:check ? box(check) : null};
     });
     panel.scrollTop = 0;
     return {panel:box(panel), summary:box(document.querySelector('#languages summary')), options,
       height:innerHeight,width:innerWidth,scrollHeight:panel.scrollHeight,clientHeight:panel.clientHeight};
   });
   assert.equal(geometry.options.length, 17);
-  for (const r of [geometry.panel, ...geometry.options.flatMap(o => [o.box, o.text])]) {
+  for (const r of [geometry.panel, ...geometry.options.flatMap(o => [o.box, o.text, ...(o.check ? [o.check] : [])])]) {
     assert.ok(r.left >= -1 && r.right <= width + 1 && r.top >= -1 && r.bottom <= geometry.height + 1, JSON.stringify(geometry));
     assert.ok(r.left >= geometry.panel.left - 1 && r.right <= geometry.panel.right + 1 || r === geometry.panel, JSON.stringify(geometry));
     assert.ok(r.top >= geometry.panel.top - 1 && r.bottom <= geometry.panel.bottom + 1, JSON.stringify(geometry));
   }
   assert.ok(geometry.panel.bottom <= geometry.summary.top, 'panel opens above footer control');
-  for (const {box,lang,dir} of geometry.options) {
+  for (const {box,lang,dir,label,labelDirection,labelAlign,contentLeft,contentRight,check} of geometry.options) {
     assert.equal(dir,['ar','ur','pa-Arab'].includes(lang)?'rtl':'ltr');
+    assert.equal(labelDirection,dir,`${lang}: preserve native writing direction`);
+    assert.ok(Math.abs(label.left-contentLeft)<=1,`${lang}: label must start at the item's left padding edge`);
+    assert.ok(labelAlign==='left' || labelAlign==='start' && labelDirection==='ltr',`${lang}: align wrapped label text consistently`);
+    if (check) {
+      assert.ok(Math.abs(check.right-contentRight)<=1,`${lang}: current-language check stays at the right edge`);
+      assert.ok(check.left>=label.right+7,`${lang}: check must not overlap the native label`);
+    }
     if (width <= 600) assert.ok(box.height >= 44 && box.width >= 44);
   }
   await summary.click();
