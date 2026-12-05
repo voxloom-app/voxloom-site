@@ -6,7 +6,10 @@ export const locales = [
   ['de', 'de', 'Deutsch'], ['it', 'it', 'Italiano'], ['pt-BR', 'pt-br', 'Português (Brasil)'],
   ['ja', 'ja', '日本語'], ['ko', 'ko', '한국어'],
   ['zh-Hans', 'zh-hans', '简体中文'], ['zh-Hant', 'zh-hant', '繁體中文'],
-].map(([tag, prefix, name]) => ({ tag, prefix, name }));
+  ['hi', 'hi', 'हिन्दी'], ['ar', 'ar', 'العربية', 'rtl'], ['bn', 'bn', 'বাংলা'],
+  ['id', 'id', 'Bahasa Indonesia'], ['ur', 'ur', 'اردو', 'rtl'],
+  ['pa-Guru', 'pa-guru', 'ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ)'], ['pa-Arab', 'pa-arab', 'پنجابی (شاہ مکھی)', 'rtl'],
+].map(([tag, prefix, name, dir = 'ltr']) => ({ tag, prefix, name, dir }));
 
 export const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', ndash: '–', mdash: '—' };
@@ -125,35 +128,45 @@ export function validateCatalog(messages, catalog) {
   }
   for (const key of Object.keys(catalog)) if (!required.has(key)) throw new Error(`Unused translation: ${key}`);
 }
-function translateUnit(unit, value) {
-  return value.split(/(\{\/?\d+\})/).map((part) => {
+function translateUnit(unit, value, rtl = false) {
+  const translated = value.split(/(\{\/?\d+\})/).map((part) => {
     const m = part.match(/^\{(\/?)(\d+)\}$/);
     if (!m) return escapeHtml(part);
     const token = unit.tokens[Number(m[2]) - 1];
     if (!token) throw new Error(`Unknown placeholder ${part}`);
+    // Raw-text/RCDATA content cannot contain HTML isolation elements.
+    if (rtl && !unit.attribute && !['title','textarea','script','style'].includes(unit.node.tag) && !token.paired && !token.value.startsWith('<')) return `<bdi lang="en" dir="ltr">${escapeHtml(token.value)}</bdi>`;
     return m[1] ? `</${token.value.match(/^<([\w:-]+)/)[1]}>` : token.value;
   }).join('');
+  // An isolate must not split a flex caption into independently spaced items.
+  // Keep the complete inline message together; icons/pseudo-elements keep their layout.
+  const classes = (unit.node.attrs.class || '').split(' ');
+  const flexMessage = classes.some(c => ['btn','edition','ll-tag','t-eyebrow','rel-signed','receipt-kicker','logo'].includes(c)) || unit.node.tag === 'label' && !unit.node.children.length;
+  return rtl && !unit.attribute && flexMessage ? `<span class="message-copy">${translated}</span>` : translated;
 }
+export const graphemes = text => [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(text)].map(({segment}) => segment);
 export function letterHtml(text) {
   let offset = 0;
   return text.split(' ').map((word) => {
-    const span = `<span class="w" style="--c:${offset}">${[...word].map((c) => `<i data-l="${escapeHtml(c)}"></i>`).join('')}</span>`;
-    offset += [...word].length + 1;
+    const letters = graphemes(word);
+    const span = `<span class="w" style="--c:${offset}">${letters.map((c) => `<i data-l="${escapeHtml(c)}"></i>`).join('')}</span>`;
+    offset += letters.length + 1;
     return span;
   }).join(' ') + '<span class="ll-caret c1"></span>';
 }
 export function stripMarkers(html) {
   return html.replace(/ data-(?:t(?:-attr|-letters)?|en|opaque)(?:="[^"]*")?(?=[\s>])/g, '');
 }
-export function translateHtml(html, catalog) {
-  // Apply language annotations before calculating translation-unit offsets.
-  // An English island may be inside an inner-HTML replacement; mixing those
-  // overlapping edits would corrupt markup and discard its language attribute.
+export function translateHtml(html, catalog, {rtl = false, intactLetters = false} = {}) {
+  // Annotate before computing translation offsets, including nested islands.
   const annotations = [];
   walk(parseHtml(html), (node) => {
-    if (Object.hasOwn(node.attrs, 'data-en') && !node.attrs.lang) annotations.push(node.innerStart - 1);
+    const english = Object.hasOwn(node.attrs, 'data-en');
+    const protectedValue = english || Object.hasOwn(node.attrs, 'data-opaque') || ['code', 'kbd'].includes(node.tag);
+    const attrs = ((english || rtl && protectedValue) && !node.attrs.lang ? ' lang="en"' : '') + (rtl && protectedValue && !node.attrs.dir ? ' dir="ltr"' : '');
+    if (attrs) annotations.push([node.innerStart - 1, attrs]);
   });
-  for (const offset of annotations.sort((a, b) => b - a)) html = html.slice(0, offset) + ' lang="en"' + html.slice(offset);
+  for (const [offset, attrs] of annotations.sort((a, b) => b[0] - a[0])) html = html.slice(0, offset) + attrs + html.slice(offset);
   const edits = [];
   for (const unit of units(html)) {
     const value = catalog[unit.source];
@@ -164,10 +177,12 @@ export function translateHtml(html, catalog) {
       const needle = `${unit.attribute}="${node.attrs[unit.attribute]}"`;
       const start = node.start + opening.indexOf(needle) + unit.attribute.length + 2;
       edits.push([start, start + node.attrs[unit.attribute].length, translateUnit(unit, value)]);
-    } else edits.push([node.innerStart, node.innerEnd, unit.letters ? letterHtml(value) : translateUnit(unit, value)]);
+    } else edits.push([node.innerStart, node.innerEnd, unit.letters ? intactLetters ? escapeHtml(value) : letterHtml(value) : translateUnit(unit, value, rtl)]);
   }
   for (const [start, end, value] of edits.sort((a, b) => b[0] - a[0])) html = html.slice(0, start) + value + html.slice(end);
-  return stripMarkers(html);
+  // Keycap sequences are one technical identity, not separate RTL flex/text items.
+  const clean = stripMarkers(html);
+  return rtl ? clean.replace(/(<kbd\b[^>]*>[^<]*<\/kbd>(?: \+ <kbd\b[^>]*>[^<]*<\/kbd>)+)/g, '<span lang="en" dir="ltr">$1</span>') : clean;
 }
 export function parseCatalog(text) {
   const catalog = JSON.parse(text);

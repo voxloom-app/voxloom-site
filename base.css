@@ -5,8 +5,8 @@ html{scroll-padding-top:96px}
 body{font:17px/1.5 "Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;background:#07070b;color:#ececf1;-webkit-font-smoothing:antialiased}
 p{color:#a1a1ad}
 a:focus-visible{outline:2px solid #3cf0ff;outline-offset:3px;border-radius:4px}
-.skip{position:absolute;left:-9999px;top:8px;background:#b6ff3c;color:#07070b;padding:8px 14px;border-radius:8px;font-weight:700}
-.skip:focus{left:8px;z-index:100}
+.skip{position:absolute;inset-inline-start:-9999px;top:8px;background:#b6ff3c;color:#07070b;padding:8px 14px;border-radius:8px;font-weight:700}
+.skip:focus{inset-inline-start:8px;z-index:100}
 .wrap{max-width:1200px;margin:auto;padding:0 28px}
 
 /* Nav: full-bleed bar, content aligned to .wrap (1144px). Sticky on wide screens. */
@@ -52,7 +52,7 @@ footer a{color:inherit;text-underline-offset:3px}
 .doc .lead{margin:20px 0 28px}
 .doc>.ph{display:block;margin-top:12px}
 .card{background:#111118;border:1px solid #23232e;border-radius:18px;padding:28px;margin-top:20px}
-.card ul,.card ol{padding-left:20px;color:#a1a1ad}
+.card ul,.card ol{padding-inline-start:20px;color:#a1a1ad}
 .card li{margin:8px 0}
 .card b{color:#ececf1}
 code{font:14px ui-monospace,Menlo,monospace;color:#a1a1ad}
@@ -109,19 +109,20 @@ code{font:14px ui-monospace,Menlo,monospace;color:#a1a1ad}
 
 /* A footer configuration control, with native no-JS disclosure and links. */
 footer{flex-wrap:wrap}
-.language-picker{position:relative;z-index:31;margin-left:auto;align-self:flex-start;font:inherit}
+.language-picker{position:relative;z-index:31;margin-inline-start:auto;align-self:flex-start;font:inherit}
 .language-picker summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;margin-top:-10px;cursor:pointer;list-style:none;border-radius:8px;white-space:nowrap}
 .language-picker summary::-webkit-details-marker{display:none}
 .language-picker summary::after{content:"";width:7px;height:7px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin-top:-4px}
 .language-picker[open] summary::after{transform:rotate(225deg);margin-top:4px}
 .language-picker summary:hover{background:#151916}
 .language-picker summary:focus-visible{outline:2px solid #3cf0ff;outline-offset:3px}
-.language-panel{position:absolute;bottom:calc(100% + 12px);right:0;z-index:30;width:352px;max-width:calc(100vw - 40px);display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:8px;background:#111118;color:#ececf1;border:1px solid #23232e;border-radius:12px;box-shadow:0 12px 36px #07070b80}
-.language-panel a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:10px;border-radius:6px;text-decoration:none;font-size:13px}
+.language-panel{position:absolute;bottom:calc(100% + 12px);inset-inline-end:0;z-index:30;width:380px;max-width:calc(100vw - 40px);max-height:min(32rem,calc(50dvh - 44px));overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);gap:2px;padding:8px;background:#111118;color:#ececf1;border:1px solid #23232e;border-radius:12px;box-shadow:0 12px 36px #07070b80}
+.language-panel a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:44px;padding:10px;border-radius:6px;text-decoration:none;font:13px/1.65 system-ui,sans-serif;unicode-bidi:isolate}
+.language-panel a>span:first-child{min-width:0;overflow-wrap:anywhere}
 .language-panel a:hover,.language-panel a:focus-visible{background:#151916;color:#ececf1}
 .language-panel a[aria-current]{font-weight:700}
 .language-check{color:#b6ff3c}
-@media(max-width:600px){.language-panel{width:min(352px,calc(100vw - 56px))}.language-panel a{min-height:44px}}
+@media(max-width:600px){.language-panel{width:min(380px,calc(100vw - 56px))}}
 .locale-note{flex-basis:100%;max-width:85ch;font-size:13px;line-height:1.6}
 @media(max-width:1050px){
   .nav{position:static;height:auto;min-height:72px;flex-wrap:wrap;row-gap:5px;column-gap:16px;padding:10px 20px 7px}
@@ -130,6 +131,26 @@ footer{flex-wrap:wrap}
 }
 
 /* System CJK fonts, upright accents and natural line breaking; no font requests. */
+/* Connected scripts need shaping room, not Latin tracking or per-letter spans. */
+html:lang(hi) body{font-family:"Kohinoor Devanagari","Nirmala UI",system-ui,sans-serif;line-height:1.75}
+html:lang(bn) body{font-family:"Kohinoor Bangla","Nirmala UI",system-ui,sans-serif;line-height:1.75}
+html:lang(pa-Guru) body{font-family:"Kohinoor Gurmukhi","Nirmala UI",system-ui,sans-serif;line-height:1.75}
+html:lang(ar) body,html:lang(ur) body,html:lang(pa-Arab) body{font-family:"Geeza Pro","Noto Naskh Arabic",system-ui,sans-serif;line-height:1.85}
+:is(html:lang(hi),html:lang(bn),html:lang(pa),html:lang(ar),html:lang(ur)) :is(h1,h2,h3,h4,.h,.h3,.h4,.edition,.t-eyebrow,small,.btn,.get,.badge,.rel-sum){letter-spacing:0;line-height:1.4}
+:is(html:lang(hi),html:lang(bn),html:lang(pa),html:lang(ar),html:lang(ur)) :is(h1,h2) em,
+:is(html:lang(hi),html:lang(bn),html:lang(pa),html:lang(ar),html:lang(ur)) .closing h2 .say{font-family:inherit;font-style:normal;letter-spacing:0;line-height:1.4}
+/* Content-derived markers cover nested/high-specificity labels without flattening
+   retained Latin artwork. Important only for these script-shaping invariants. */
+[data-connected]{letter-spacing:0!important;line-height:1.65!important}
+:is(html:lang(hi),html:lang(bn),html:lang(pa),html:lang(ar),html:lang(ur)) .pm-disk::before{letter-spacing:0;line-height:1.65}
+[lang="en"][dir="ltr"],.language-picker summary>span{unicode-bidi:isolate}
+/* These technical blocks retain LTR content but align with their surrounding copy. */
+html[dir="rtl"] :is(.rel-v,.step-no,.pm-node b[lang="en"][dir="ltr"]){text-align:right}
+.message-copy{min-width:0}
+.message-copy>.level-mark{margin-inline-end:.8em;vertical-align:middle}
+html[dir="rtl"] .logo{direction:ltr;unicode-bidi:isolate;margin-right:0;margin-left:auto}
+html[dir="rtl"] .ll-win,html[dir="rtl"] .ll-field,html[dir="rtl"] .ll-keys,html[dir="rtl"] .say-field,html[dir="rtl"] .a-say .keys,html[dir="rtl"] .desk-keys{direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] .ll-tag,html[dir="rtl"] .ll-title>b:not([dir]),html[dir="rtl"] .ll-title>span:not(.ll-dots):not([dir]){direction:rtl}
 html:lang(ja) body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;line-break:strict}
 html:lang(ko) body{font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 html:lang(zh-Hans) body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}

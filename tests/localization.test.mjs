@@ -10,7 +10,7 @@ import { parseHtml, walk, decode, extractMessages, validateCatalog, stripMarkers
 const root = fileURLToPath(new URL('../', import.meta.url));
 const origin = 'https://voxloom.app';
 // Independent acceptance registry: accidental additions/removals must fail.
-const choices = [['en',''],['fr','fr'],['es','es'],['de','de'],['it','it'],['pt-BR','pt-br'],['ja','ja'],['ko','ko'],['zh-Hans','zh-hans'],['zh-Hant','zh-hant']];
+const choices = [['en',''],['fr','fr'],['es','es'],['de','de'],['it','it'],['pt-BR','pt-br'],['ja','ja'],['ko','ko'],['zh-Hans','zh-hans'],['zh-Hant','zh-hant'],['hi','hi'],['ar','ar'],['bn','bn'],['id','id'],['ur','ur'],['pa-Guru','pa-guru'],['pa-Arab','pa-arab']];
 const pathFor = (prefix, page) => prefix ? `/${prefix}/${page}` : page === 'index.html' ? '/' : `/${page}`;
 const htmlFiles = choices.flatMap(([, prefix]) => pages.map((p) => prefix ? `${prefix}/${p}` : p));
 const source = await assertSourceReady(root);
@@ -22,7 +22,7 @@ const ids = (html) => nodes(html).filter((n) => n.attrs.id).map((n) => n.attrs.i
 const external = (html) => nodes(html).filter((n) => n.tag === 'a' && /^https?:/.test(n.attrs.href || '')).map((n) => n.attrs.href).sort();
 const mainTags = (html) => {
   const main = nodes(html).find((n) => n.tag === 'main');
-  return nodes(html.slice(main.start, main.end)).filter((n) => !['span','i'].includes(n.tag)).map((n) => n.tag).sort();
+  return nodes(html.slice(main.start, main.end)).filter((n) => !['span','i','bdi'].includes(n.tag)).map((n) => n.tag).sort();
 };
 
 for (const [mode, built] of allModes.entries()) {
@@ -42,7 +42,7 @@ for (const [mode, built] of allModes.entries()) {
         assert.equal(alternates.length, 0);
         assert.ok(all.some((n) => n.tag === 'meta' && n.attrs.name === 'robots' && n.attrs.content === 'noindex'));
       } else {
-        assert.equal(alternates.length, 11);
+        assert.equal(alternates.length, 18);
         const expected = [...choices.map(([language, pre]) => [language, origin + pathFor(pre, page)]), ['x-default', origin + pathFor('', page)]];
         assert.deepEqual(alternates.map((n) => [n.attrs.hreflang, n.attrs.href]), expected);
         for (const [, pre] of choices) assert.deepEqual(nodes(built[pre ? `${pre}/${page}` : page]).filter((n) => n.attrs.rel === 'alternate').map((n) => [n.attrs.hreflang,n.attrs.href]), expected);
@@ -57,7 +57,7 @@ for (const [mode, built] of allModes.entries()) {
       assert.deepEqual(ids(html), ids(english));
       assert.equal(new Set(ids(html)).size, ids(html).length, 'duplicate IDs');
       assert.deepEqual(mainTags(html), mainTags(english), 'main structural elements changed');
-      for (const protectedTag of ['code','kbd','noscript','script']) assert.deepEqual(values(html,protectedTag), values(english,protectedTag), `${protectedTag} modified`);
+      for (const protectedTag of ['code','kbd','noscript','script']) assert.deepEqual(values(html,protectedTag).map(s=>s.replace(/ lang="en" dir="ltr"/g,'')), values(english,protectedTag), `${protectedTag} modified beyond English/direction annotation`);
       assert.deepEqual(external(html), external(english), 'external destination changed');
       assert.deepEqual([...html.matchAll(/v\d+\.\d+\.\d+/g)].map(([v])=>v).sort(), [...english.matchAll(/v\d+\.\d+\.\d+/g)].map(([v])=>v).sort(), 'version changed');
       const languageNav = all.find((n) => n.attrs.id === 'languages');
@@ -66,7 +66,7 @@ for (const [mode, built] of allModes.entries()) {
       const summary = nodes(html.slice(languageNav.start,languageNav.end)).find((n) => n.tag === 'summary');
       assert.ok(summary.attrs['aria-label']);
       const languageLinks = nodes(html.slice(languageNav.start,languageNav.end)).filter((n) => n.tag === 'a');
-      assert.equal(languageLinks.length, 10);
+      assert.equal(languageLinks.length, 17);
       assert.deepEqual(languageLinks.map((n)=>[n.attrs.lang,n.attrs.hreflang,n.attrs.href]),choices.map(([language,pre])=>[language,language,pathFor(pre,page === 'get-mac.html' ? 'download.html' : page)+(language === 'en' ? '?lang=en' : '')]));
       assert.equal(languageLinks.filter((n) => n.attrs['aria-current']).length,1);
       assert.equal(languageLinks.find((n) => n.attrs['aria-current']).attrs.lang, tag);
@@ -82,7 +82,11 @@ for (const [mode, built] of allModes.entries()) {
           const target = link.pathname === '/' ? 'index.html' : link.pathname.slice(1);
           assert.ok(Object.hasOwn(built,target) || files.includes(target), `missing ${ref}`);
           if (link.hash) assert.ok(nodes(built[target]).some((x) => x.attrs.id === decodeURIComponent(link.hash.slice(1))), `missing fragment ${ref}`);
-          if (tag !== 'en' && n.tag === 'a' && target.endsWith('.html') && !n.attrs.hreflang && n.attrs.lang !== 'en') assert.ok(target.startsWith(`${prefix}/`), `lost locale: ${ref}`);
+          if (tag !== 'en' && n.tag === 'a' && target.endsWith('.html')) {
+            const pickerLink = n.start > languageNav.start && n.end < languageNav.end;
+            const englishReference = page === 'privacy.html' && n.attrs.href === '/privacy.html' && n.attrs.hreflang === 'en' && n.attrs.lang === undefined && n.attrs.dir === undefined;
+            if (!englishReference && !pickerLink) assert.ok(target.startsWith(`${prefix}/`), `lost locale: ${ref}`);
+          }
           if (tag !== 'en' && n.tag === 'link' && ['stylesheet','icon','apple-touch-icon','manifest'].includes(n.attrs.rel)) assert.ok(ref.startsWith('/'), `relative shared asset ${ref}`);
         }
         for (const attr of ['aria-labelledby','aria-describedby']) for (const id of (n.attrs[attr] || '').split(' ').filter(Boolean)) assert.ok(ids(html).includes(id), `missing ARIA target ${id}`);
@@ -112,10 +116,10 @@ for (const [mode, built] of allModes.entries()) {
       }
     });
   }
-  test(`${enabled ? 'enabled' : 'disabled'} build has exactly 50 pages, a 40-URL sitemap, robots and an exact 67-file allowlist`, () => {
+  test(`${enabled ? 'enabled' : 'disabled'} build has exactly 85 pages, a 68-URL sitemap, robots and an exact 102-file allowlist`, () => {
     assert.deepEqual(Object.keys(built).sort(), [...htmlFiles,'sitemap.xml','robots.txt'].sort());
     const locs = [...built['sitemap.xml'].matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url])=>url);
-    assert.equal(locs.length,40); assert.equal(new Set(locs).size,40);
+    assert.equal(locs.length,68); assert.equal(new Set(locs).size,68);
     assert.deepEqual(locs.sort(),choices.flatMap(([,pre])=>pages.filter((p)=>p!=='get-mac.html').map((p)=>origin+pathFor(pre,p))).sort());
     assert.doesNotMatch(built['sitemap.xml']+built['robots.txt'], /get-mac/);
     assert.match(built['robots.txt'], /Sitemap: https:\/\/voxloom.app\/sitemap.xml/);
@@ -131,6 +135,12 @@ for (const [tag] of choices.slice(1)) test(`${tag} catalog covers every source m
     if (prose.split(/\s+/).length >= 4) assert.notEqual(value,source,`English fallback: ${source}`);
   }
   const text = Object.values(catalog).join(' ');
+  const scripts = {hi:/\p{Script=Devanagari}/u, ar:/\p{Script=Arabic}/u, bn:/\p{Script=Bengali}/u, ur:/\p{Script=Arabic}/u, 'pa-Guru':/\p{Script=Gurmukhi}/u, 'pa-Arab':/\p{Script=Arabic}/u};
+  if (scripts[tag]) {
+    assert.match(text,scripts[tag]);
+    for (const [key,value] of Object.entries(catalog)) if (key.replace(/\{\/?\d+\}/g,'').trim().length > 25) assert.match(value,scripts[tag],key);
+  }
+  if (tag === 'id') assert.doesNotMatch(text,/[\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}]/u);
   if (tag === 'ja') assert.match(text, /[\u3040-\u30ff]/);
   if (tag === 'ko') assert.match(text, /[\uac00-\ud7af]/);
   if (tag === 'zh-Hans') { assert.match(text,/隐私/); assert.doesNotMatch(text, /隱私|下載|儲存|設定/); }
