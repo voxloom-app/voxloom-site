@@ -22,7 +22,7 @@ h1 em { font-size:1.11em; font-style:italic }
 .decision { grid-area:decision; align-self:end; padding-bottom:4px }
 .pitch { color:#c9d0cb; max-width:36ch; margin-bottom:22px; font-size:clamp(16px,1.3vw,19px); line-height:1.47; text-wrap:pretty }
 .pitch strong { color:var(--white); font-weight:620; white-space:nowrap }
-a.btn.master { display:inline-flex; justify-content:space-between; align-items:center; gap:24px; padding:6px 8px 6px 21px; background:var(--lime); color:#102006; border-radius:9px; font-weight:760; font-size:17px; letter-spacing:-.03em; box-shadow:0 1px 0 #f0ffc8 inset }
+a.btn.master { display:inline-flex; justify-content:space-between; align-items:center; gap:24px; padding-block:6px; padding-inline:21px 8px; background:var(--lime); color:#102006; border-radius:9px; font-weight:760; font-size:17px; letter-spacing:-.03em; box-shadow:0 1px 0 #f0ffc8 inset }
 a.btn.master::after { content:'↓'; width:39px; height:39px; display:grid; place-items:center; border:1px solid #638d29; border-radius:5px; font:600 23px/1 var(--mono) }
 a.btn.master:hover { background:#ceff84 }
 .compat,.beta-line,.handoff,.finish p { color:var(--dim); font-size:13px; line-height:1.5 }

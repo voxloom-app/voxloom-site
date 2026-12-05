@@ -19,7 +19,7 @@
 .lg-copy h1 em { font-family:var(--serif); font-weight:400; font-style:italic; font-size:1.11em; letter-spacing:-.05em; color:var(--lime) }
 .lg-band .lg-pitch { max-width:40ch; margin:26px 0 24px; color:#c9d0cb; font-size:clamp(16px,1.3vw,19px); line-height:1.47; text-wrap:pretty }
 .lg-pitch b { color:var(--white); font-weight:650 }
-.lg-band a.btn { display:inline-flex; justify-content:space-between; align-items:center; gap:24px; padding:6px 8px 6px 21px; background:var(--lime); color:#102006; border-radius:9px; font-size:17px; font-weight:760; letter-spacing:-.03em; box-shadow:0 1px 0 #f0ffc8 inset }
+.lg-band a.btn { display:inline-flex; justify-content:space-between; align-items:center; gap:24px; padding-block:6px; padding-inline:21px 8px; background:var(--lime); color:#102006; border-radius:9px; font-size:17px; font-weight:760; letter-spacing:-.03em; box-shadow:0 1px 0 #f0ffc8 inset }
 .lg-band a.btn::after { content:'\2193'; width:39px; height:39px; display:grid; place-items:center; border:1px solid #638d29; border-radius:5px; font:600 23px/1 var(--mono) }
 .lg-band a.btn:hover { background:#ceff84 }
 .lg-band .lg-fine { margin-top:12px; color:var(--dim); font-size:13px; line-height:1.5 }
@@ -32,12 +32,13 @@
 .dv-pick { min-width:0; margin:0 0 16px; padding:0; border:0 }
 .dv-pick legend { padding:0; font:650 11px/1.4 var(--mono); letter-spacing:.09em; text-transform:uppercase; color:#acb9af }
 .dv-nodes { --at:4; position:relative; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:14px }
-.dv-nodes::before,.dv-nodes::after { content:""; position:absolute; top:8px; left:9px; right:calc(20% - 9px); height:2px; transform-origin:left; pointer-events:none }
+.dv-nodes::before,.dv-nodes::after { content:""; position:absolute; top:8px; inset-inline-start:9px; inset-inline-end:calc(20% - 9px); height:2px; transform-origin:left; pointer-events:none }
 .dv-nodes::before { background:#2c3a30 }
 .dv-nodes::after { background:linear-gradient(90deg,#5d8f1f,var(--lime) 62%,var(--cyan)); transform:scaleX(calc(var(--at) / 4)) }
+html[dir="rtl"] .dv-nodes::after { transform-origin:right; background:linear-gradient(270deg,#5d8f1f,var(--lime) 62%,var(--cyan)) }
 .dv-nodes input { position:absolute; width:1px; height:1px; margin:0; opacity:0; pointer-events:none }
-.dv-nodes label { position:relative; z-index:1; display:grid; justify-items:start; gap:1px; min-height:44px; padding:28px 6px 2px 0; cursor:pointer }
-.dv-nodes label::before { content:""; position:absolute; top:0; left:0; width:18px; height:18px; box-sizing:border-box; border-radius:50%; border:2px solid #56685b; background:#07070b; transition:border-color .2s ease,background-color .2s ease }
+.dv-nodes label { position:relative; z-index:1; display:grid; justify-items:start; gap:1px; min-height:44px; padding-block:28px 2px; padding-inline:0 6px; cursor:pointer }
+.dv-nodes label::before { content:""; position:absolute; top:0; inset-inline-start:0; width:18px; height:18px; box-sizing:border-box; border-radius:50%; border:2px solid #56685b; background:#07070b; transition:border-color .2s ease,background-color .2s ease }
 .dv-nodes b { color:#d3dcd5; font-size:clamp(15px,1.45vw,19px); font-weight:780; letter-spacing:-.035em; transition:color .2s ease }
 .dv-nodes span { color:#9fada3; font:12px/1.4 var(--mono) }
 .dv-nodes .dv-new { margin-top:3px; padding:1px 6px; border:1px solid #4f6b2c; border-radius:4px; color:#d6ff96; font:650 10px/1.4 var(--mono); font-style:normal; letter-spacing:.1em; text-transform:uppercase }
@@ -61,13 +62,14 @@
 .lg-band .dv-range { --i:0; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 16px; padding:14px 18px 10px; color:#9fada3; font:600 12px/1.4 var(--mono) }
 .dv-range b { color:var(--white); font-size:13.5px; font-weight:700 }
 .dv-lines { margin:0; padding:0 0 12px; list-style:none; font:13.5px/1.5 var(--mono) }
-.dv-lines li { position:relative; padding:2px 18px 2px 42px; color:#c6d0c8 }
-.dv-lines li::before { position:absolute; left:20px; top:2px }
-.dv-lines .hk { margin-top:9px; padding-left:20px; color:#7ff4ff; font-size:12px; letter-spacing:.02em }
+.dv-lines li { position:relative; padding-block:2px; padding-inline:42px 18px; color:#c6d0c8 }
+.dv-lines li::before { position:absolute; inset-inline-start:20px; top:2px }
+.dv-lines .hk { margin-top:9px; padding-inline-start:20px; color:#7ff4ff; font-size:12px; letter-spacing:.02em }
 .dv-lines .hk:first-child { margin-top:0 }
 .dv-lines .hk::before { content:"@@ "; content:"@@ " / ""; position:static }
 .dv-lines .hk::after { content:" @@"; content:" @@" / "" }
 .dv-lines .ad { background:linear-gradient(90deg,rgba(182,255,60,.12),rgba(182,255,60,.03) 70%,transparent); box-shadow:inset 2px 0 var(--lime); color:#eef6ee }
+html[dir="rtl"] .dv-lines .ad { background:linear-gradient(270deg,rgba(182,255,60,.12),rgba(182,255,60,.03) 70%,transparent); box-shadow:inset -2px 0 var(--lime) }
 .dv-lines .ad::before { content:"+"; content:"+" / "Added: "; color:var(--lime); font-weight:700 }
 .dv-lines .ct::before { content:" "; content:" " / "Unchanged: " }
 .dv-lines .dl { color:#a3b0a6 }
@@ -131,15 +133,15 @@
   .lg-band .lg-fine { margin-top:8px; font-size:12px }
   .dv-nodes span { font-size:11px }
   .dv-lines { font-size:12.5px }
-  .dv-lines li { padding:2px 14px 2px 32px }
-  .dv-lines li::before { left:14px }
-  .dv-lines .hk { padding-left:14px; font-size:11.5px }
+  .dv-lines li { padding-block:2px; padding-inline:32px 14px }
+  .dv-lines li::before { inset-inline-start:14px }
+  .dv-lines .hk { padding-inline-start:14px; font-size:11.5px }
   .lg-band .dv-range,.lg-band .dv-foot { padding-inline:14px }
   .lg-band .dv-foot { font-size:12px }
   .lg-notes { padding-block:32px 64px }
 }
 @media (max-width:360px) {
-  .lg-band a.btn { gap:10px; padding-left:16px; font-size:15px }
+  .lg-band a.btn { gap:10px; padding-inline-start:16px; font-size:15px }
 }
 @media (forced-colors:active) {
   .dv-nodes::before,.dv-nodes::after,.dv-lines del::after { background:CanvasText }

@@ -55,10 +55,16 @@
 .pm-drop.d2 { left:calc(100% - (100% - var(--gap)) / 4) }
 
 .pm-mac { position:relative; padding:46px var(--pad) 20px; border:1.5px dashed rgba(182,255,60,.55); border-radius:18px }
-.pm-mac-label { position:absolute; top:-9px; left:18px; padding:0 8px; background:#0a0f0c; color:#b6ff3c }
+.pm-mac-label { position:absolute; top:-9px; inset-inline-start:18px; padding:0 8px; background:#0a0f0c; color:#b6ff3c }
 .pm-flow { list-style:none; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); --dx:var(--gap); --dy:0px }
-.pm-flow > li + li::before { content:""; position:absolute; top:calc(50% - 5px); left:calc(-1 * var(--gap) - 1px); width:var(--gap); height:10px; background:linear-gradient(90deg,#b6ff3c,#3cf0ff); clip-path:polygon(0 40%,calc(100% - 8px) 40%,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,calc(100% - 8px) 60%,0 60%) }
-.pm-flow > li + li::after { content:""; position:absolute; top:calc(50% - 4px); left:calc(-1 * var(--gap) - 5px); width:8px; height:8px; border-radius:50%; background:#eaffc4; box-shadow:0 0 10px 3px rgba(182,255,60,.55); opacity:0; pointer-events:none }
+.pm-flow > li + li::before { content:""; position:absolute; top:calc(50% - 5px); inset-inline-start:calc(-1 * var(--gap) - 1px); width:var(--gap); height:10px; background:linear-gradient(90deg,#b6ff3c,#3cf0ff); clip-path:polygon(0 40%,calc(100% - 8px) 40%,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,calc(100% - 8px) 60%,0 60%) }
+.pm-flow > li + li::after { content:""; position:absolute; top:calc(50% - 4px); inset-inline-start:calc(-1 * var(--gap) - 5px); width:8px; height:8px; border-radius:50%; background:#eaffc4; box-shadow:0 0 10px 3px rgba(182,255,60,.55); opacity:0; pointer-events:none }
+/* Mirror only the horizontal semantic flow; the narrow map still travels downward. */
+@media (width > 900px) {
+  html[dir="rtl"] .pm-flow { --dx:calc(-1 * var(--gap)) }
+  html[dir="rtl"] .pm-flow > li + li::before { left:auto; right:calc(-1 * var(--gap) - 1px); transform:scaleX(-1) }
+  html[dir="rtl"] .pm-flow > li + li::after { left:auto; right:calc(-1 * var(--gap) - 5px) }
+}
 .pm-opt { border-style:dashed }
 .pm-d { display:flex; flex-direction:column; gap:3px }
 .pm-deliver { border-color:#2c4a4e }
@@ -69,7 +75,7 @@
 .pm-field i { display:inline-block; width:2px; height:1.05em; margin:0 -2px 0 1px; vertical-align:-.18em; border-radius:1px; background:#b6ff3c }
 
 .pm-disk { position:relative; list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px var(--gap); margin-top:24px; padding:20px 0 0; border-top:1px dashed #2f3d34 }
-.pm-disk::before { content:"On disk"; position:absolute; top:-8px; left:0; padding-right:10px; background:#0a0f0c; font:650 11px/1.3 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:#b5c2b8 }
+.pm-disk::before { content:"On disk"; position:absolute; top:-8px; inset-inline-start:0; padding-inline-end:10px; background:#0a0f0c; font:650 11px/1.3 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:#b5c2b8 }
 .pm-disk li { display:flex; flex-direction:column; gap:4px; font-size:13px; line-height:1.45; color:#adbab1 }
 .pm-disk code { font:600 13px var(--mono); color:#7ff4ff }
 .pm-disk b { color:#f3f7f4; font-size:13px }
@@ -109,7 +115,7 @@
 .fine-body .h3 { margin:10px 0 10px; font-size:clamp(22px,2.2vw,29px); font-weight:780; letter-spacing:-.035em; line-height:1.15; color:var(--ink) }
 .fine-body p,.fine-body li,.fine-body dd { font-size:16.5px; line-height:1.62; color:var(--copy); max-width:68ch }
 .fine-body p + p { margin-top:10px }
-.fine-body ul { padding-left:20px }
+.fine-body ul { padding-inline-start:20px }
 .fine-body li { margin:10px 0 }
 .fine-body li::marker { color:var(--accent) }
 .fine-body b,.clip-list dt { color:var(--ink) }
@@ -130,7 +136,7 @@
 .t-end p { color:#c3cec4 }
 .t-end > div > p:last-child { max-width:50ch; margin-top:16px; font-size:16px; line-height:1.55 }
 .t-end a:not(.btn) { color:#d6ff96; text-underline-offset:.2em }
-.t-end .btn,.rel-meta .btn:not(.rel-old) { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:6px 8px 6px 20px; border-radius:9px; font-size:17px; font-weight:760; letter-spacing:-.03em }
+.t-end .btn,.rel-meta .btn:not(.rel-old) { display:flex; justify-content:space-between; align-items:center; gap:18px; padding-block:6px; padding-inline:20px 8px; border-radius:9px; font-size:17px; font-weight:760; letter-spacing:-.03em }
 .t-end .btn { background:#b6ff3c; color:#102006 }
 .t-end .btn:hover { background:#ceff84 }
 .t-end .btn::after,.rel-meta .btn:not(.rel-old)::after { content:'\2193'; width:39px; height:39px; display:grid; place-items:center; border:1px solid #638d29; border-radius:5px; font:600 22px/1 var(--mono) }
@@ -139,19 +145,19 @@
 
 /* ---------- Changelog: the release thread ---------- */
 .thread { position:relative; margin-top:clamp(36px,5vw,60px); border-bottom:1px solid var(--rule) }
-.thread::before,.thread::after { content:""; position:absolute; top:46px; bottom:0; left:8px; width:2px }
+.thread::before,.thread::after { content:""; position:absolute; top:46px; bottom:0; inset-inline-start:8px; width:2px }
 .thread::before { background:var(--rule) }
 .thread::after { background:linear-gradient(var(--accent),var(--accent2) 45%,var(--accent) 100%); transform-origin:top }
 .rel { position:relative; z-index:1; display:grid; grid-template-columns:minmax(330px,.72fr) minmax(0,1.28fr); gap:20px clamp(28px,5vw,80px); padding:40px 0 46px; border-top:1px solid var(--rule) }
 .rel.latest { border-top:2px solid var(--ink) }
-.rel-meta { align-self:start; position:sticky; top:96px; padding-left:38px }
-.rel-meta::before { content:""; position:absolute; left:0; top:4px; width:18px; height:18px; box-sizing:border-box; border-radius:50%; border:2px solid var(--accent); background:var(--page) }
+.rel-meta { align-self:start; position:sticky; top:96px; padding-inline-start:38px }
+.rel-meta::before { content:""; position:absolute; inset-inline-start:0; top:4px; width:18px; height:18px; box-sizing:border-box; border-radius:50%; border:2px solid var(--accent); background:var(--page) }
 .latest .rel-meta::before { background:var(--accent); box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent) }
 .rel-meta small { color:var(--accent) }
 .rel-v { margin:8px 0 14px; font-size:clamp(28px,2.8vw,38px); font-weight:850; line-height:1.02; letter-spacing:-.045em }
 .latest .rel-v { font-size:clamp(32px,3.6vw,50px) }
 .rel-flag { display:inline-block; margin-bottom:18px; padding:4px 10px; border-radius:999px; background:#b6ff3c; color:#0d1a05; font:700 11px/1.4 var(--mono); letter-spacing:.1em; text-transform:uppercase }
-.rel-meta .btn:not(.rel-old) { width:max-content; max-width:100%; gap:14px; padding-left:18px; font-size:16px }
+.rel-meta .btn:not(.rel-old) { width:max-content; max-width:100%; gap:14px; padding-inline-start:18px; font-size:16px }
 .rel-compat { margin-top:10px; font-size:13px; color:var(--muted) }
 .rel-meta .rel-old { display:inline-block; margin-top:2px; padding:9px 14px; border-radius:8px; font-size:14px; font-weight:700 }
 .rel-body { min-width:0 }
@@ -159,7 +165,7 @@
 .rel-body .rel-signed { display:flex; align-items:center; gap:10px; margin-top:14px; font-size:14px; color:var(--copy) }
 .rel-signed::before { content:"\2713"; flex:none; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--accent); color:var(--accent); font:700 12px/1 system-ui,sans-serif }
 .rel-body .h4 { margin:26px 0 6px; font:650 12px/1.4 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--accent) }
-.rel-body ul { padding-left:20px }
+.rel-body ul { padding-inline-start:20px }
 .rel-body li { margin:10px 0; font-size:16px; line-height:1.6; color:var(--copy); max-width:72ch }
 .rel-body li::marker { color:var(--accent) }
 .rel-body li b { color:var(--ink); font-weight:680 }
@@ -198,26 +204,26 @@
   .pm-out { margin-bottom:26px }
   .pm-mac { padding-top:34px }
   .pm-flow { grid-template-columns:minmax(0,1fr); --dx:0px; --dy:var(--gap) }
-  .pm-flow > .pm-node { padding-left:52px }
-  .pm-flow .pm-node svg { position:absolute; top:12px; left:15px; margin:0 }
-  .pm-flow > li + li::before { top:calc(-1 * var(--gap) - 1px); left:21px; width:10px; height:var(--gap); background:linear-gradient(#b6ff3c,#3cf0ff); clip-path:polygon(40% 0,60% 0,60% calc(100% - 8px),100% calc(100% - 8px),50% 100%,0 calc(100% - 8px),40% calc(100% - 8px)) }
-  .pm-flow > li + li::after { top:calc(-1 * var(--gap) - 5px); left:22px }
+  .pm-flow > .pm-node { padding-inline-start:52px }
+  .pm-flow .pm-node svg { position:absolute; top:12px; inset-inline-start:15px; margin:0 }
+  .pm-flow > li + li::before { top:calc(-1 * var(--gap) - 1px); inset-inline-start:21px; width:10px; height:var(--gap); background:linear-gradient(#b6ff3c,#3cf0ff); clip-path:polygon(40% 0,60% 0,60% calc(100% - 8px),100% calc(100% - 8px),50% 100%,0 calc(100% - 8px),40% calc(100% - 8px)) }
+  .pm-flow > li + li::after { top:calc(-1 * var(--gap) - 5px); inset-inline-start:22px }
   .pm-disk { grid-template-columns:minmax(0,1fr) }
   .fine { grid-template-columns:minmax(0,1fr) }
   .fine-index { position:static }
   .fine-index nav { display:flex; flex-wrap:wrap; gap:4px 18px }
   .rel { grid-template-columns:minmax(0,1fr); gap:18px }
   .rel-meta { position:relative; top:auto }
-  .rel-body { padding-left:38px }
+  .rel-body { padding-inline-start:38px }
 }
 @media (max-width:759px) {
   .trust { padding-block:30px 64px }
   .t-end { grid-template-columns:minmax(0,1fr) }
   .t-end .btn { font-size:16px }
   .clip-list > div { grid-template-columns:minmax(0,1fr); gap:4px }
-  .rel-body,.rel-meta { padding-left:32px }
-  .rel-meta::before,.thread::before,.thread::after { left:0 }
-  .thread::before,.thread::after { left:8px }
+  .rel-body,.rel-meta { padding-inline-start:32px }
+  .rel-meta::before,.thread::before,.thread::after { inset-inline-start:0 }
+  .thread::before,.thread::after { inset-inline-start:8px }
   .fine-body p,.fine-body li,.fine-body dd { font-size:16px }
   .pmap { --gap:18px; --pad:12px; padding:16px 14px 18px; border-radius:18px }
   .pm-top { margin-bottom:20px }
@@ -227,12 +233,12 @@
   .pm-hf { order:2 }
   .pm-ghost::before,.pm-ghost::after { display:none }
   .pm-node { padding:12px 13px 13px }
-  .pm-flow > .pm-node { padding-left:48px }
-  .pm-flow .pm-node svg { left:13px }
+  .pm-flow > .pm-node { padding-inline-start:48px }
+  .pm-flow .pm-node svg { inset-inline-start:13px }
   .pm-mac { padding:30px 12px 14px }
   .pm-disk { margin-top:20px; padding-top:18px; gap:10px }
   .t-end { padding:24px 18px 22px; gap:22px; border-radius:18px }
-  .t-end .btn,.rel-meta .btn:not(.rel-old) { gap:12px; padding-left:16px; font-size:16px }
+  .t-end .btn,.rel-meta .btn:not(.rel-old) { gap:12px; padding-inline-start:16px; font-size:16px }
   .rel-meta .btn:not(.rel-old) { width:100% }
 }
 @media (max-width:420px) {

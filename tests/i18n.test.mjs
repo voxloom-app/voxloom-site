@@ -49,7 +49,7 @@ test('English islands inside translated messages preserve language and balanced 
     '<p>Texte <span lang="en">Hello</span></p><p lang="en">World</p>');
 });
 
-test('contributors can extract exact message keys/context and validate all nine catalogs without building', () => {
+test('contributors can extract exact message keys/context and validate all sixteen catalogs without building', () => {
   const run = (command) => spawnSync(process.execPath, ['scripts/i18n-cli.mjs', command], { cwd: root, encoding: 'utf8' });
   const extracted = run('extract');
   assert.equal(extracted.status, 0, extracted.stderr);
@@ -61,7 +61,7 @@ test('contributors can extract exact message keys/context and validate all nine 
   assert.deepEqual(JSON.parse(context.stdout).map((x)=>x.source).sort(),Object.keys(template).sort());
   const status = run('status');
   assert.equal(status.status,0,status.stderr);
-  assert.match(status.stdout,/9 catalogs.*367 messages/);
+  assert.match(status.stdout,/16 catalogs.*367 messages/);
   assert.notEqual(run('unknown').status,0);
 });
 
