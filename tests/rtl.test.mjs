@@ -27,6 +27,16 @@ test('RTL identifiers keep their punctuation and related tokens together without
   assert.equal(result, '<p><a href="/pull/205"><bdi lang="en" dir="ltr">#205</bdi></a> &amp; &lt;مرجع&gt; · <bdi lang="en" dir="ltr">macOS 13.1+</bdi></p>');
 });
 
+test('RTL model references stay together even when the catalog uses separate placeholders', () => {
+  const source = '<p data-t>Parakeet v2 and v3; Qwen3 0.6B Q4_K_M</p>';
+  const [key] = extractMessages(source);
+  assert.equal(key, 'Parakeet v{1} and v{2}; {3} {4}');
+  const html = translateHtml(source, {[key]: 'Parakeet v{1} وv{2}؛ {3} {4}'}, {rtl:true});
+  for (const name of ['Parakeet v2', 'v3', 'Qwen3 0.6B Q4_K_M']) {
+    assert.ok(html.includes(`<bdi lang="en" dir="ltr">${name}</bdi>`), name);
+  }
+});
+
 test('letter animation preserves complete graphemes and intact mode never splits connected writing', () => {
   assert.match(letterHtml('e\u0301!'),/data-l="é"/);
   assert.doesNotMatch(letterHtml('e\u0301!'),/data-l="́"/);

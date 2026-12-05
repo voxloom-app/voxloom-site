@@ -10,12 +10,13 @@ function glyphsLeftToRight(element, expected) {
       const range = new Range();
       range.setStart(node, i);
       range.setEnd(node, i + 1);
-      glyphs.push({char: node.data[i], x: range.getBoundingClientRect().x});
+      const {x, y} = range.getBoundingClientRect();
+      glyphs.push({char: node.data[i], x, y});
     }
   }
   const start = element.textContent.indexOf(expected);
   if (start < 0) return null;
-  return glyphs.slice(start, start + expected.length).sort((a, b) => a.x - b.x).map(g => g.char).join('');
+  return glyphs.slice(start, start + expected.length).sort((a, b) => a.y - b.y || a.x - b.x).map(g => g.char).join('');
 }
 
 function contrastRatio(label) {
@@ -46,7 +47,11 @@ export async function checkRTLDetails(load, check) {
   for (const locale of ['', 'ar', 'ur', 'pa-arab']) {
     const prefix = locale || 'en';
     let page = await load(locale, 'changelog.html');
-    for (const [selector, expected] of [['.rel-compat', 'macOS 13.1+'], ['a[href$="/pull/205"]', '#205']]) {
+    const modelNote = '.rel-body li:has(a[href$="/pull/160"])';
+    for (const [selector, expected] of [
+      ['.rel-compat', 'macOS 13.1+'], ['a[href$="/pull/205"]', '#205'],
+      [modelNote, 'Parakeet v2'], [modelNote, 'v3'],
+    ]) {
       const visual = await page.locator(selector).first().evaluate(glyphsLeftToRight, expected);
       await check(page, `${prefix} visual order: ${expected}`, visual, () => assert.equal(visual, expected));
     }
@@ -55,6 +60,18 @@ export async function checkRTLDetails(load, check) {
     const contrast = await page.locator('.paste-brief .receipt-kicker').evaluate(contrastRatio);
     await check(page, `${prefix} delivery label contrast`, contrast, () => assert.ok(contrast >= 4.5));
     page = await load(locale, 'download.html');
+    const model = 'Qwen3 0.6B Q4_K_M';
+    const visual = await page.locator('.reference-body ol li').first().evaluate(glyphsLeftToRight, model);
+    await check(page, `${prefix} visual order: ${model}`, visual, () => assert.equal(visual, model));
+    const field = page.locator('#voice-proof');
+    for (const [text, forward] of [['Testing, one two.', 'ArrowRight'], ['اختبار.', 'ArrowLeft']]) {
+      await field.fill(text);
+      await field.evaluate(el => el.setSelectionRange(el.value.length - 1, el.value.length - 1));
+      await field.press(forward);
+      const caret = await field.evaluate(el => el.selectionStart);
+      await check(page, `${prefix} ${forward} crosses the practice sentence's final period`, caret,
+        () => assert.equal(caret, text.length));
+    }
     await page.emulateMedia({reducedMotion:'no-preference'});
     const hits = await page.locator('.a-perm .pointer').evaluate(permissionClicks);
     await check(page, `${prefix} illustrated permission clicks`, hits, () => assert.deepEqual(hits, [true, true]));

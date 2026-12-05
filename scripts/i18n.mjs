@@ -129,7 +129,8 @@ export function validateCatalog(messages, catalog) {
   for (const key of Object.keys(catalog)) if (!required.has(key)) throw new Error(`Unused translation: ${key}`);
 }
 // Catalog placeholders and bidi boundaries differ: e.g. {1} {2}+ is one OS requirement.
-const rtlIdentity = new RegExp(`(macOS[ \\u00a0]+\\d+(?:\\.\\d+)*\\+?|#\\d+|${technical.source})`, 'g');
+const rtlCompound = /macOS[ \u00a0]+\d+(?:\.\d+)*\+?|#\d+|Parakeet v\d+(?:\.\d+)*|Qwen3 (?:0\.6B|4B) Q4_K_M/;
+const rtlIdentity = new RegExp(`(${rtlCompound.source}|${technical.source}|v\\d+)`, 'g');
 function isolateTechnicalText(text) {
   return text.split(rtlIdentity).map((part, i) => i % 2
     ? `<bdi lang="en" dir="ltr">${escapeHtml(part)}</bdi>` : escapeHtml(part)).join('');

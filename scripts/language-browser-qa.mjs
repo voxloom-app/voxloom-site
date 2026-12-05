@@ -111,7 +111,7 @@ export async function runPickerQA(browser, base, output) {
   const receipts = [];
   const names = {en:'English',fr:'Français',hi:'हिन्दी',ar:'العربية',bn:'বাংলা',id:'Bahasa Indonesia',ur:'اردو','pa-Guru':'ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ)','pa-Arab':'پنجابی (شاہ مکھی)'};
   for (const javaScriptEnabled of [false, true]) for (const [width,height] of [[1440,900],[390,900],[320,640],[568,320],[320,320]]) for (const file of ['privacy.html','index.html']) for (const locale of Object.keys(names)) {
-    const context = await browser.newContext({ javaScriptEnabled, reducedMotion: 'reduce', viewport: {width, height} });
+    const context = await browser.newContext({ locale:'en-US', javaScriptEnabled, reducedMotion: 'reduce', viewport: {width, height} });
     await context.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
     const page = await context.newPage();
     try {

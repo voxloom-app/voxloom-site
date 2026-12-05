@@ -47,7 +47,7 @@ try {
   const preference = await runPreferenceQA(browser, base);
   await writeFile(resolve(output, 'preference-qa.json'), JSON.stringify(preference, null, 2));
   if (process.env.QA_PICKER_ONLY) { console.log(`${picker.length} picker cases passed`); } else {
-  const context = await browser.newContext({ reducedMotion:'reduce', viewport:{width:1440,height:960} });
+  const context = await browser.newContext({ locale:'en-US', reducedMotion:'reduce', viewport:{width:1440,height:960} });
   await context.route('**/*', (route)=>{
     if (!route.request().url().startsWith(base+'/')) {
       blocked.push(route.request().url());
@@ -112,6 +112,7 @@ try {
           const bidi = document.documentElement.dir === 'rtl' ? [...document.querySelectorAll('[lang="en"][dir="ltr"]')].filter(el=>getComputedStyle(el).direction!=='ltr' || getComputedStyle(el).unicodeBidi!=='isolate').map(el=>el.outerHTML.slice(0,160)) : [];
           return {width:innerWidth,scroll:document.documentElement.scrollWidth,overlaps,outside,clipped,bidi,language:document.documentElement.lang,direction:document.documentElement.dir};
         });
+        assert.equal(result.language.toLowerCase(), locale || 'en', `wrong document language at ${path}`);
         const receipt = {path,scheme,width,...result}; receipts.push(receipt);
         if (scheme === 'dark' && [1440,320].includes(width) && file === 'index.html' && ['ja','ko','zh-hans','zh-hant','hi','ar','bn','id','ur','pa-guru','pa-arab'].includes(locale)) {
           const session=await context.newCDPSession(page);

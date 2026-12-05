@@ -240,7 +240,8 @@ html[dir="rtl"] .sz[dir="ltr"] { margin-inline-start:0; margin-inline-end:auto }
 .manual .sound-desk .desk-help { color:#d0dbd2; font-size:15px; line-height:1.42; max-width:58ch }
 .proof-field { position:relative; margin-top:13px; padding:12px 14px 8px; background:#080e0a; border:1px solid #899c8d; border-radius:5px; color:#edf4ed }
 .proof-field label { display:block; width:fit-content; color:#ccd7ce }
-.proof-field textarea { width:100%; min-height:2.7em; display:block; margin-top:7px; padding:2px 0; border:0; background:transparent; color:#f4f9f3; caret-color:#b6ff3c; font:540 clamp(18px,1.7vw,24px)/1.3 system-ui,sans-serif; letter-spacing:-.035em; resize:vertical }
+/* Let the dictated paragraph, not the guide language, place its punctuation. */
+.proof-field textarea { unicode-bidi:plaintext; width:100%; min-height:2.7em; display:block; margin-top:7px; padding:2px 0; border:0; background:transparent; color:#f4f9f3; caret-color:#b6ff3c; font:540 clamp(18px,1.7vw,24px)/1.3 system-ui,sans-serif; letter-spacing:-.035em; resize:vertical }
 .proof-field textarea::placeholder { color:#a9b9ae; opacity:1 }
 .proof-field:focus-within { outline:2px solid #b6ff3c; outline-offset:2px }
 .proof-field textarea:focus { outline:0 }

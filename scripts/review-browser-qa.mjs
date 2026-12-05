@@ -14,7 +14,7 @@ export async function runReviewQA(browser, base, output, groups = [1,2,3,4,5,6,7
     }
     await writeFile(resolve(output,'review-qa.json'),JSON.stringify({checks,errors},null,2));
   }
-  const ctx = await browser.newContext({reducedMotion:'reduce',viewport:{width:1440,height:960}});
+  const ctx = await browser.newContext({locale:'en-US',reducedMotion:'reduce',viewport:{width:1440,height:960}});
   ctx.setDefaultTimeout(7000);
   await ctx.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.fulfill({status:204,body:''}));
   ctx.on('page', page => page.on('pageerror', e => errors.push(String(e))));
@@ -26,6 +26,7 @@ export async function runReviewQA(browser, base, output, groups = [1,2,3,4,5,6,7
     await page.setViewportSize({width,height});
     await page.goto(`${base}/${prefix ? prefix+'/' : ''}${file}`);
     await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.locator('html').getAttribute('lang'), locales.find(l => l.prefix === prefix).tag);
     return page;
   }
   try {
