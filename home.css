@@ -44,7 +44,8 @@ a.btn.master:hover { background:#ceff84 }
 .ll-title { display:flex; align-items:center; gap:10px; min-width:0; padding:13px 18px; border-bottom:1px solid #1f2b24; color:#93a097; font-size:13px; line-height:18px; white-space:nowrap }
 .ll-title b { color:#e2e9e4; font-weight:650 }
 .ll-dots { flex:none; width:52px; height:12px; margin-right:8px; background:radial-gradient(circle at 6px 6px,#3b4840 5.5px,transparent 6px) 0 0/20px 12px repeat-x }
-.ll-btn { margin-left:auto; padding:1px 11px; border:1px solid #435249; border-radius:6px; color:#c8d1cb; font-weight:600 }
+.ll-btn { flex:none; margin-left:auto; padding:1px 11px; border:1px solid #435249; border-radius:6px; color:#c8d1cb; font-weight:600 }
+.ll-mail .ll-title > span:not(.ll-dots,.ll-btn) { min-inline-size:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .ll-field { position:relative; min-width:0; padding:clamp(18px,3cqw,32px) clamp(18px,3.4cqw,42px) 4px; color:var(--txt); font:680 var(--fs)/1.2 system-ui,-apple-system,"Inter",sans-serif; letter-spacing:-.035em }
 .ll-msg .ll-field { margin:clamp(14px,2.2cqw,24px) clamp(14px,2.4cqw,28px) 0; padding:clamp(8px,1cqw,12px) clamp(56px,7cqw,76px) clamp(8px,1cqw,12px) clamp(16px,2cqw,24px); border:1.5px solid #364539; border-radius:clamp(20px,3cqw,34px) }
 .ll-send { position:absolute; right:clamp(7px,1cqw,11px); bottom:clamp(7px,1cqw,11px); width:clamp(36px,4.4cqw,46px); aspect-ratio:1; display:grid; place-items:center; border:1.5px solid #4a5a4f; border-radius:50%; color:#a1aea5; font:600 clamp(17px,2cqw,22px)/1 system-ui,sans-serif; letter-spacing:0 }
