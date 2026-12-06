@@ -10,7 +10,7 @@ test('raw-text titles contain text, never isolation markup, in every page and an
   for (const flag of ['', '1']) {
     const built = await renderSite({root, flag});
     const pages = Object.entries(built).filter(([name]) => name.endsWith('.html'));
-    assert.equal(pages.length, 85);
+    assert.equal(pages.length, 105);
     for (const [name, html] of pages) assert.doesNotMatch(html.match(/<title[^>]*>([\s\S]*?)<\/title>/)[1], /[<>]/, name);
   }
   const html = '<title data-t>Voxloom &amp; privacy</title><p data-t-attr="title" title="Voxloom &amp; privacy"></p>';

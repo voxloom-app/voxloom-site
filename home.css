@@ -21,7 +21,7 @@ h1 em,.closing h2 .say { font-family:var(--script); font-weight:400; color:var(-
 h1 em { font-size:1.11em; font-style:italic }
 .decision { grid-area:decision; align-self:end; padding-bottom:4px }
 .pitch { color:#c9d0cb; max-width:36ch; margin-bottom:22px; font-size:clamp(16px,1.3vw,19px); line-height:1.47; text-wrap:pretty }
-.pitch strong { color:var(--white); font-weight:620; white-space:nowrap }
+.pitch strong { color:var(--white); font-weight:620 }
 a.btn.master { display:inline-flex; justify-content:space-between; align-items:center; gap:24px; padding-block:6px; padding-inline:21px 8px; background:var(--lime); color:#102006; border-radius:9px; font-weight:760; font-size:17px; letter-spacing:-.03em; box-shadow:0 1px 0 #f0ffc8 inset }
 a.btn.master::after { content:'↓'; width:39px; height:39px; display:grid; place-items:center; border:1px solid #638d29; border-radius:5px; font:600 23px/1 var(--mono) }
 a.btn.master:hover { background:#ceff84 }
@@ -43,6 +43,7 @@ a.btn.master:hover { background:#ceff84 }
 .ll-scene + .ll-scene { visibility:hidden }
 .ll-title { display:flex; align-items:center; gap:10px; min-width:0; padding:13px 18px; border-bottom:1px solid #1f2b24; color:#93a097; font-size:13px; line-height:18px; white-space:nowrap }
 .ll-title b { color:#e2e9e4; font-weight:650 }
+.ll-mail .ll-title > span:not(.ll-dots,.ll-btn) { white-space:normal; overflow-wrap:anywhere }
 .ll-dots { flex:none; width:52px; height:12px; margin-right:8px; background:radial-gradient(circle at 6px 6px,#3b4840 5.5px,transparent 6px) 0 0/20px 12px repeat-x }
 .ll-btn { flex:none; margin-left:auto; padding:1px 11px; border:1px solid #435249; border-radius:6px; color:#c8d1cb; font-weight:600 }
 .ll-mail .ll-title > span:not(.ll-dots,.ll-btn) { min-inline-size:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }

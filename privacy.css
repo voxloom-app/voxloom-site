@@ -102,6 +102,7 @@
 .privacy .t-end a:focus-visible { outline-color:#3cf0ff }
 @media (max-width:880px) and (min-width:760px) {
   .receipt-spread { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); column-gap:12px }
+  .receipt-intro h1 { font-size:clamp(46px,16cqw,60px) }
   .receipt-sheet { margin-inline:6% }
 }
 @media (max-width:759px) {

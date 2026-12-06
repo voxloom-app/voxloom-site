@@ -11,11 +11,12 @@ export const additions = [
   ['pa-Arab', 'pa-arab', 'پنجابی (شاہ مکھی)', 'rtl'],
 ];
 
-test('the exact original ten locales and URLs are retained and seven unambiguous native choices appended', () => {
+test('the original locales and URLs are retained alongside the two explicit expansion batches', () => {
   assert.deepEqual(locales.map(l => [l.tag,l.prefix]), [
     ['en',''], ['fr','fr'], ['es','es'], ['de','de'], ['it','it'], ['pt-BR','pt-br'],
     ['ja','ja'], ['ko','ko'], ['zh-Hans','zh-hans'], ['zh-Hant','zh-hant'],
     ...additions.map(([tag,prefix]) => [tag,prefix]),
+    ['ru','ru'], ['uk','uk'], ['pl','pl'], ['nl','nl'],
   ]);
   for (const [tag,prefix,name,dir] of additions) assert.deepEqual(locales.find(l => l.tag === tag), {tag,prefix,name,dir});
 });

@@ -1,4 +1,4 @@
-# Website language coverage (VOXL-009)
+# Website language coverage (VOXL-009 and VOXL-011)
 
 ## Scope and evidence
 
@@ -12,7 +12,7 @@ Unicode's **CLDR 49** charts, retrieved December 4, 2026, inform script and defa
 
 The rank column reproduces only Ethnologue's published top ten.[1] Script selection is informed by CLDR; locale tags, URL prefixes, text direction and retained coverage below are this site's decisions, not claims that either publisher has reviewed these translations.[2][3] English copy is source HTML; every other row has its own JSON catalog.
 
-| 2026 rank | Website language / written form | Locale tag | URL prefix | Direction | VOXL-009 decision |
+| 2026 rank | Website language / written form | Locale tag | URL prefix | Direction | Project decision |
 | --- | --- | --- | --- | --- | --- |
 | 1 | English | `en` | none | LTR | Retain source language |
 | 2 | Mandarin Chinese, Simplified | `zh-Hans` | `zh-hans` | LTR | Retain independent catalog |
@@ -29,10 +29,16 @@ The rank column reproduces only Ethnologue's published top ten.[1] Script select
 | — | Italian | `it` | `it` | LTR | Retain existing coverage |
 | — | Japanese | `ja` | `ja` | LTR | Retain existing coverage |
 | — | Korean | `ko` | `ko` | LTR | Retain existing coverage |
+| — | Russian | `ru` | `ru` | LTR | Add in VOXL-011 |
+| — | Ukrainian | `uk` | `uk` | LTR | Add in VOXL-011 |
+| — | Polish | `pl` | `pl` | LTR | Add in VOXL-011 |
+| — | Dutch | `nl` | `nl` | LTR | Add in VOXL-011 |
 | — | Punjabi, Gurmukhi | `pa-Guru` | `pa-guru` | LTR | Explicit project candidate; add independent catalog |
 | — | Punjabi, Shahmukhi / Arabic script | `pa-Arab` | `pa-arab` | RTL | Same candidate; add independent catalog |
 
-This is **17 selectable locales across 15 languages**, counting each Chinese or Punjabi script pair once. Script and region variants do not add ranked languages. Punjabi was explicitly selected for this project; it is **not in this source's top ten**, and no combined Punjabi population or rank is inferred.[1] A dash means “not a top-ten entry in the consulted table,” not a claimed rank below it.
+This is **21 selectable locales across 19 languages**, counting each Chinese or Punjabi script pair once. Script and region variants do not add ranked languages. Punjabi was explicitly selected for this project; it is **not in this source's top ten**, and no combined Punjabi population or rank is inferred.[1] A dash means “not a top-ten entry in the consulted table,” not a claimed rank below it.
+
+VOXL-011 explicitly adds Russian, Ukrainian, Polish and Dutch without a population-ranking claim. Other languages are deferred in this ticket. Each has an independent catalog, native footer label and matching lowercase URL prefix. Russian and Ukrainian target Cyrillic, Polish and Dutch target Latin; browser regions fall back to their language catalog (including `nl-BE` → `nl`). Unsupported explicit scripts such as `ru-Latn`, `uk-Latn`, `pl-Cyrl` and `nl-Arab` are skipped rather than silently relabeled. These choices do not add desktop-interface or speech-model support.
 
 ## Script and variety decisions
 
@@ -58,9 +64,9 @@ The existing Portuguese catalog stays `pt-BR`; there is no separate `pt-PT` cata
 
 ## Navigation and generated output
 
-All 17 locales cover the same five page families: `index.html`, `download.html`, `get-mac.html`, `privacy.html` and `changelog.html`. English keeps `/` as its canonical home and existing unprefixed `.html` paths. Localized paths use the exact prefixes above and explicit filenames, including `/pa-guru/index.html` and `/pa-arab/index.html`.
+All 21 locales cover the same five page families: `index.html`, `download.html`, `get-mac.html`, `privacy.html` and `changelog.html`. English keeps `/` as its canonical home and existing unprefixed `.html` paths. Localized paths use the exact prefixes above and explicit filenames, including `/pa-guru/index.html` and `/pa-arab/index.html`.
 
-The footer exposes 17 ordinary native-language links without JavaScript; it is not a header control. Language switching preserves the page, except that `get-mac.html` switches to the install guide to avoid another automatic download. JavaScript progressively adds preference storage, current query/fragment preservation and dismissal behavior. Automatic selection remains limited to the initial unprefixed homepage, in this order:
+The footer exposes 21 ordinary native-language links without JavaScript; it is not a header control. Language switching preserves the page, except that `get-mac.html` switches to the install guide to avoid another automatic download. JavaScript progressively adds preference storage, current query/fragment preservation and dismissal behavior. Automatic selection remains limited to the initial unprefixed homepage, in this order:
 
 1. One exact `lang=en` query signal.
 2. A saved, exact supported manual choice.
@@ -73,20 +79,20 @@ Counts are derived from the locale registry, `pages` / `outputFiles()` in `scrip
 
 | Generated surface | Count |
 | --- | ---: |
-| Locales / footer links | 17 |
-| Translated JSON catalogs, excluding English source HTML | 16 |
-| HTML files: 17 locales × 5 page families | 85 |
-| Indexable URLs: 17 locales × 4 page families | 68 |
-| Noindex download-handoff pages | 17 |
+| Locales / footer links | 21 |
+| Translated JSON catalogs, excluding English source HTML | 20 |
+| HTML files: 21 locales × 5 page families | 105 |
+| Indexable URLs: 21 locales × 4 page families | 84 |
+| Noindex download-handoff pages | 21 |
 | Non-HTML files in the public allowlist | 17 |
-| Total published files: 85 HTML + 17 non-HTML | 102 |
-| Full-site layout cases per analytics mode: 17 × 5 × 6 widths × 2 color schemes | 1,020 |
+| Total published files: 105 HTML + 17 non-HTML | 122 |
+| Full-site layout cases per analytics mode: 21 × 5 × 6 widths × 2 color schemes | 1,260 |
 
 Each of the four indexable page families has self canonicals, matching OG URLs, reciprocal locale alternates and English `x-default`. Download-handoff pages remain `noindex` and absent from the sitemap and hreflang sets. Catalogs, source markers, documentation, tests and QA evidence are not public-build files. The analytics flag does not change these counts.
 
 ## Validation and remaining review
 
-These are commands and acceptance expectations, **not a claim that VOXL-009 tests or fluent-language review have already passed**:
+These are commands and acceptance expectations, **not a claim that VOXL-009/VOXL-011 tests or fluent-language review have already passed**:
 
 ```sh
 npm run i18n -- status
@@ -96,7 +102,7 @@ VOXLOOM_ANALYTICS=1 npm run check
 VOXLOOM_ANALYTICS=1 npm run build
 ```
 
-Catalog status checks completeness and placeholder structure. The checks should cover all locales, public-output counts, metadata, links, protected reference values, language matching and RTL direction. After each analytics-mode build, run the optional `npm run qa:browser` command with an existing Playwright installation and an external evidence directory as described in the README. The default full-site sweep has 1,020 layout cases per mode; picker, preference, no-JavaScript and download-timing probes are additional checks, not part of that total. Reduced-width or picker-only runs must not be reported as the full sweep.
+Catalog status checks completeness and placeholder structure. The checks should cover all locales, public-output counts, metadata, links, protected reference values, language matching and RTL direction. After each analytics-mode build, run the optional `npm run qa:browser` command with an existing Playwright installation and an external evidence directory as described in the README. The default full-site sweep has 1,260 layout cases per mode; picker, preference, no-JavaScript and download-timing probes are additional checks, not part of that total. Reduced-width or picker-only runs must not be reported as the full sweep.
 
 Review RTL layout, mixed-direction reference text, script-specific font rendering and both Punjabi catalogs independently. Fluent-human wording review and hosting-preview routing review remain separate release work. Do not equate catalog presence, AI translation, or browser geometry checks with verified fluent-language quality.
 

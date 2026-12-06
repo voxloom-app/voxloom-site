@@ -4,7 +4,8 @@ import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { locales } from './i18n.mjs';
 import { checkRTLDetails } from './rtl-detail-qa.mjs';
-export async function runReviewQA(browser, base, output, groups = [1,2,3,4,5,6,7,8]) {
+import { checkLocalizedLayout } from './localized-layout-qa.mjs';
+export async function runReviewQA(browser, base, output, groups = [1,2,3,4,5,6,7,8,9]) {
   const checks = [], errors = [];
   async function check(page, name, actual, verify) {
     try { verify(); checks.push({name, passed:true, actual}); }
@@ -51,14 +52,16 @@ export async function runReviewQA(browser, base, output, groups = [1,2,3,4,5,6,7
       const actual=await page.evaluate(()=>({paths:[...document.querySelectorAll('.permission-list dd b')].map(el=>el.textContent),keys:[...document.querySelectorAll('.frame p kbd')].map(el=>({text:el.textContent,x:el.getBoundingClientRect().x}))}));
       await check(page,`G2 settings and key order ${prefix||'en'}`,actual,()=>{assert.equal(actual.paths.length,2);for(const path of actual.paths) assert.ok(path.includes(prefix?'←':'→'),'settings path arrow faces the next RTL/LTR step');assert.deepEqual(actual.keys.map(k=>k.text),['Control','Shift','Space']);assert.ok(actual.keys[0].x<actual.keys[1].x && actual.keys[1].x<actual.keys[2].x,'key sequence stays LTR');});
     }
-    if (groups.includes(3)) for (const [width,height] of [[1440,960],[900,960],[320,640],[568,320]]) for (const prefix of ['', 'ar','ur','pa-arab']) {
+    if (groups.includes(3)) for (const [width,height] of [[1440,960],[900,960],[320,640],[568,320]]) for (const prefix of ['', 'ru','ar','ur','pa-arab']) {
       await load(prefix,'changelog.html',width,height);
       for (let index=0;index<5;index++) {
         const version=['020','030','040','050','060'][index];
         await page.locator(`label[for="dv-${version}"]`).click();
         const actual=await page.evaluate(()=>{
           const el=document.querySelector('.dv-nodes'), box=el.getBoundingClientRect(), css=getComputedStyle(el,'::after');
-          const w=parseFloat(css.width), x=box.x+parseFloat(css.left), origin=parseFloat(css.transformOrigin), scale=new DOMMatrix(css.transform).a;
+          const w=parseFloat(css.width), origin=parseFloat(css.transformOrigin), scale=new DOMMatrix(css.transform).a;
+          // The narrow track spans the first four grid columns, anchored at inline start.
+          const x=css.direction==='rtl' ? box.right-parseFloat(css.right)-w : box.left+parseFloat(css.left);
           const dots=[...el.querySelectorAll('label')].map(label=>{const r=label.getBoundingClientRect(),c=getComputedStyle(label,'::before');return r.x+parseFloat(c.left)+parseFloat(c.width)/2;});
           return {dots,ends:[x+origin-origin*scale,x+origin+(w-origin)*scale],origin,gradient:css.backgroundImage};
         });
@@ -145,6 +148,7 @@ export async function runReviewQA(browser, base, output, groups = [1,2,3,4,5,6,7
       if(prefix==='ar' && width===320 && ['download.html','privacy.html','changelog.html'].includes(file))await page.locator(file==='download.html'?'.reel':file==='privacy.html'?'.pmap':'.dv').screenshot({path:resolve(output,`g7-${file}-${width}.png`)});
     }
     if (groups.includes(8)) await checkRTLDetails(load, check);
+    if (groups.includes(9)) for (const locale of locales) await checkLocalizedLayout(load, check, locale);
     if ([1,2,3,4,5,6,7].every(group => groups.includes(group))) {
       // Nearby positive controls: retained English artwork/tracking stays intentionally Latin.
       await load('ar','download.html',320,640);

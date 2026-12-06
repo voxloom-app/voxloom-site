@@ -28,7 +28,7 @@ const server = createServer(async (req,res) => {
 });
 await new Promise((done)=>server.listen(0,'127.0.0.1',done));
 const base = `http://127.0.0.1:${server.address().port}`;
-const locales = ['','fr','es','de','it','pt-br','ja','ko','zh-hans','zh-hant','hi','ar','bn','id','ur','pa-guru','pa-arab'];
+const locales = ['','fr','es','de','it','pt-br','ja','ko','zh-hans','zh-hant','hi','ar','bn','id','ur','pa-guru','pa-arab','ru','uk','pl','nl'];
 const pages = ['index.html','download.html','get-mac.html','privacy.html','changelog.html'];
 const widths = (process.env.QA_WIDTHS || '1440,1024,800,390,360,320').split(',').map(Number);
 const issues = [], receipts = [], errors = [], blocked = [], fonts = [];

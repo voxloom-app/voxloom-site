@@ -132,6 +132,10 @@ html[dir="rtl"] .dv-lines .ad { background:linear-gradient(270deg,rgba(182,255,6
   .lg-band a.btn { width:100%; font-size:16px }
   .lg-band .lg-fine { margin-top:8px; font-size:12px }
   .dv-nodes span { font-size:11px }
+  .dv-nodes { grid-template-columns:repeat(4,minmax(0,1fr)) minmax(min-content,1fr) }
+  .dv-nodes label:last-child { padding-inline-end:0 }
+  /* The progress line ends at the last dot, even when its badge widens that stop. */
+  .dv-nodes::before,.dv-nodes::after { grid-column:1 / 5; inset-inline-end:-9px }
   .dv-lines { font-size:12.5px }
   .dv-lines li { padding-block:2px; padding-inline:32px 14px }
   .dv-lines li::before { inset-inline-start:14px }

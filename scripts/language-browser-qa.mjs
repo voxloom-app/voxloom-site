@@ -85,7 +85,7 @@ export async function pickerGeometry(page, width) {
     return {panel:box(panel), summary:box(document.querySelector('#languages summary')), options,
       height:innerHeight,width:innerWidth,scrollHeight:panel.scrollHeight,clientHeight:panel.clientHeight};
   });
-  assert.equal(geometry.options.length, 17);
+  assert.equal(geometry.options.length, 21);
   for (const r of [geometry.panel, ...geometry.options.flatMap(o => [o.box, o.text, ...(o.check ? [o.check] : [])])]) {
     assert.ok(r.left >= -1 && r.right <= width + 1 && r.top >= -1 && r.bottom <= geometry.height + 1, JSON.stringify(geometry));
     assert.ok(r.left >= geometry.panel.left - 1 && r.right <= geometry.panel.right + 1 || r === geometry.panel, JSON.stringify(geometry));
@@ -109,7 +109,7 @@ export async function pickerGeometry(page, width) {
 
 export async function runPickerQA(browser, base, output) {
   const receipts = [];
-  const names = {en:'English',fr:'Français',hi:'हिन्दी',ar:'العربية',bn:'বাংলা',id:'Bahasa Indonesia',ur:'اردو','pa-Guru':'ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ)','pa-Arab':'پنجابی (شاہ مکھی)'};
+  const names = {en:'English',fr:'Français',hi:'हिन्दी',ar:'العربية',bn:'বাংলা',id:'Bahasa Indonesia',ur:'اردو','pa-Guru':'ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ)','pa-Arab':'پنجابی (شاہ مکھی)',ru:'Русский',uk:'Українська',pl:'Polski',nl:'Nederlands'};
   for (const javaScriptEnabled of [false, true]) for (const [width,height] of [[1440,900],[390,900],[320,640],[568,320],[320,320]]) for (const file of ['privacy.html','index.html']) for (const locale of Object.keys(names)) {
     const context = await browser.newContext({ locale:'en-US', javaScriptEnabled, reducedMotion: 'reduce', viewport: {width, height} });
     await context.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
@@ -166,6 +166,8 @@ export async function runPreferenceQA(browser, base) {
     {name:'unsupported new scripts skip in order',languages:['hi-Latn','ar-Latn','bn-Latn','id-Arab','ur-Latn','pa-Latn','pa-PK'],path:'/',expected:'/pa-arab/index.html'},
     {name:'new saved script choice wins browser region',saved:'pa-Guru',languages:['pa-PK'],path:'/',expected:'/pa-guru/index.html'},
     {name:'new explicit localized deep link wins saved choice',saved:'ar',languages:['pa-PK'],path:'/bn/privacy.html',expected:'/bn/privacy.html'},
+    ...[['ru-RU','ru'],['uk-UA','uk'],['pl-PL','pl'],['nl-NL','nl'],['nl-BE','nl']].map(([language,prefix])=>({name:`European browser ${language}`,languages:[language],path:'/',expected:`/${prefix}/index.html`})),
+    {name:'unsupported European scripts skip in order',languages:['ru-Latn','uk-Latn','pl-Cyrl','nl-Arab','uk-UA'],path:'/',expected:'/uk/index.html'},
   ];
   for (const scenario of cases) {
     const ctx = await browser.newContext({reducedMotion:'reduce'});
@@ -275,7 +277,7 @@ export async function runPreferenceQA(browser, base) {
 
 async function runNewChoiceQA(browser, base) {
   const receipts=[];
-  const tags=['en','fr','es','de','it','pt-BR','ja','ko','zh-Hans','zh-Hant','hi','ar','bn','id','ur','pa-Guru','pa-Arab'];
+  const tags=['en','fr','es','de','it','pt-BR','ja','ko','zh-Hans','zh-Hant','hi','ar','bn','id','ur','pa-Guru','pa-Arab','ru','uk','pl','nl'];
   for (const tag of tags.slice(10)) for (const mode of ['nojs','js','blocked']) {
     const ctx=await browser.newContext({javaScriptEnabled:mode!=='nojs',reducedMotion:'reduce',viewport:{width:320,height:320}});
     await ctx.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());

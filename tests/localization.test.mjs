@@ -10,7 +10,7 @@ import { parseHtml, walk, decode, extractMessages, validateCatalog, stripMarkers
 const root = fileURLToPath(new URL('../', import.meta.url));
 const origin = 'https://voxloom.app';
 // Independent acceptance registry: accidental additions/removals must fail.
-const choices = [['en',''],['fr','fr'],['es','es'],['de','de'],['it','it'],['pt-BR','pt-br'],['ja','ja'],['ko','ko'],['zh-Hans','zh-hans'],['zh-Hant','zh-hant'],['hi','hi'],['ar','ar'],['bn','bn'],['id','id'],['ur','ur'],['pa-Guru','pa-guru'],['pa-Arab','pa-arab']];
+const choices = [['en',''],['fr','fr'],['es','es'],['de','de'],['it','it'],['pt-BR','pt-br'],['ja','ja'],['ko','ko'],['zh-Hans','zh-hans'],['zh-Hant','zh-hant'],['hi','hi'],['ar','ar'],['bn','bn'],['id','id'],['ur','ur'],['pa-Guru','pa-guru'],['pa-Arab','pa-arab'],['ru','ru'],['uk','uk'],['pl','pl'],['nl','nl']];
 const pathFor = (prefix, page) => prefix ? `/${prefix}/${page}` : page === 'index.html' ? '/' : `/${page}`;
 const htmlFiles = choices.flatMap(([, prefix]) => pages.map((p) => prefix ? `${prefix}/${p}` : p));
 const source = await assertSourceReady(root);
@@ -42,7 +42,7 @@ for (const [mode, built] of allModes.entries()) {
         assert.equal(alternates.length, 0);
         assert.ok(all.some((n) => n.tag === 'meta' && n.attrs.name === 'robots' && n.attrs.content === 'noindex'));
       } else {
-        assert.equal(alternates.length, 18);
+        assert.equal(alternates.length, 22);
         const expected = [...choices.map(([language, pre]) => [language, origin + pathFor(pre, page)]), ['x-default', origin + pathFor('', page)]];
         assert.deepEqual(alternates.map((n) => [n.attrs.hreflang, n.attrs.href]), expected);
         for (const [, pre] of choices) assert.deepEqual(nodes(built[pre ? `${pre}/${page}` : page]).filter((n) => n.attrs.rel === 'alternate').map((n) => [n.attrs.hreflang,n.attrs.href]), expected);
@@ -50,7 +50,11 @@ for (const [mode, built] of allModes.entries()) {
       for (const meta of ['description','og:title','og:description','twitter:title','twitter:description']) {
         const content = all.find((n) => (n.attrs.name || n.attrs.property) === meta)?.attrs.content;
         assert.ok(content?.trim(), `missing ${meta}`);
-        if (tag !== 'en' && !(tag === 'it' && page === 'privacy.html' && ['og:title','twitter:title'].includes(meta))) assert.notEqual(content, nodes(english).find((n) => (n.attrs.name || n.attrs.property) === meta)?.attrs.content, `untranslated ${meta}`);
+        // "Privacy" is valid Italian and Dutch as well as English. Assert the
+        // precise shared title instead of requiring an artificial synonym.
+        const sharedPrivacyTitle = ['it','nl'].includes(tag) && page === 'privacy.html' && ['og:title','twitter:title'].includes(meta);
+        if (sharedPrivacyTitle) assert.equal(content, 'Privacy — Voxloom');
+        else if (tag !== 'en') assert.notEqual(content, nodes(english).find((n) => (n.attrs.name || n.attrs.property) === meta)?.attrs.content, `untranslated ${meta}`);
       }
       assert.ok(all.find((n) => n.attrs.property === 'og:image:alt').attrs.content.includes('Your voice. Any app. Zero cloud.'));
       assert.doesNotMatch(html, /data-t(?:[- =])|data-en|data-opaque|voxloom-analytics-card|\{\/?\d+\}/);
@@ -66,7 +70,7 @@ for (const [mode, built] of allModes.entries()) {
       const summary = nodes(html.slice(languageNav.start,languageNav.end)).find((n) => n.tag === 'summary');
       assert.ok(summary.attrs['aria-label']);
       const languageLinks = nodes(html.slice(languageNav.start,languageNav.end)).filter((n) => n.tag === 'a');
-      assert.equal(languageLinks.length, 17);
+      assert.equal(languageLinks.length, 21);
       assert.deepEqual(languageLinks.map((n)=>[n.attrs.lang,n.attrs.hreflang,n.attrs.href]),choices.map(([language,pre])=>[language,language,pathFor(pre,page === 'get-mac.html' ? 'download.html' : page)+(language === 'en' ? '?lang=en' : '')]));
       assert.equal(languageLinks.filter((n) => n.attrs['aria-current']).length,1);
       assert.equal(languageLinks.find((n) => n.attrs['aria-current']).attrs.lang, tag);
@@ -116,10 +120,10 @@ for (const [mode, built] of allModes.entries()) {
       }
     });
   }
-  test(`${enabled ? 'enabled' : 'disabled'} build has exactly 85 pages, a 68-URL sitemap, robots and an exact 102-file allowlist`, () => {
+  test(`${enabled ? 'enabled' : 'disabled'} build has exactly 105 pages, an 84-URL sitemap, robots and an exact 122-file allowlist`, () => {
     assert.deepEqual(Object.keys(built).sort(), [...htmlFiles,'sitemap.xml','robots.txt'].sort());
     const locs = [...built['sitemap.xml'].matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url])=>url);
-    assert.equal(locs.length,68); assert.equal(new Set(locs).size,68);
+    assert.equal(locs.length,84); assert.equal(new Set(locs).size,84);
     assert.deepEqual(locs.sort(),choices.flatMap(([,pre])=>pages.filter((p)=>p!=='get-mac.html').map((p)=>origin+pathFor(pre,p))).sort());
     assert.doesNotMatch(built['sitemap.xml']+built['robots.txt'], /get-mac/);
     assert.match(built['robots.txt'], /Sitemap: https:\/\/voxloom.app\/sitemap.xml/);
@@ -135,7 +139,7 @@ for (const [tag] of choices.slice(1)) test(`${tag} catalog covers every source m
     if (prose.split(/\s+/).length >= 4) assert.notEqual(value,source,`English fallback: ${source}`);
   }
   const text = Object.values(catalog).join(' ');
-  const scripts = {hi:/\p{Script=Devanagari}/u, ar:/\p{Script=Arabic}/u, bn:/\p{Script=Bengali}/u, ur:/\p{Script=Arabic}/u, 'pa-Guru':/\p{Script=Gurmukhi}/u, 'pa-Arab':/\p{Script=Arabic}/u};
+  const scripts = {hi:/\p{Script=Devanagari}/u, ar:/\p{Script=Arabic}/u, bn:/\p{Script=Bengali}/u, ur:/\p{Script=Arabic}/u, 'pa-Guru':/\p{Script=Gurmukhi}/u, 'pa-Arab':/\p{Script=Arabic}/u, ru:/\p{Script=Cyrillic}/u, uk:/\p{Script=Cyrillic}/u};
   if (scripts[tag]) {
     assert.match(text,scripts[tag]);
     for (const [key,value] of Object.entries(catalog)) if (key.replace(/\{\/?\d+\}/g,'').trim().length > 25) assert.match(value,scripts[tag],key);
@@ -145,7 +149,7 @@ for (const [tag] of choices.slice(1)) test(`${tag} catalog covers every source m
   if (tag === 'ko') assert.match(text, /[\uac00-\ud7af]/);
   if (tag === 'zh-Hans') { assert.match(text,/隐私/); assert.doesNotMatch(text, /隱私|下載|儲存|設定/); }
   if (tag === 'zh-Hant') { assert.match(text,/隱私/); assert.doesNotMatch(text, /隐私|下载|设置|录音/); }
-  if (['fr','es','de','it','pt-BR'].includes(tag)) assert.doesNotMatch(text, /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/);
+  if (['fr','es','de','it','pt-BR','pl','nl'].includes(tag)) assert.doesNotMatch(text, /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/);
 });
 
 test('invalid/incomplete catalogs fail before deleting existing output in either analytics mode', async () => {
