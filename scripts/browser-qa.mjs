@@ -33,7 +33,33 @@ const pages = ['index.html','download.html','get-mac.html','privacy.html','chang
 const widths = (process.env.QA_WIDTHS || '1440,1024,800,390,360,320').split(',').map(Number);
 const issues = [], receipts = [], errors = [], blocked = [], fonts = [];
 let screenshots = 0;
+
+async function checkFrenchMailTitle() {
+  const page = await browser.newPage({ viewport:{width:360,height:640}, reducedMotion:'no-preference' });
+  try {
+    await page.goto(`${base}/fr/index.html`);
+    await page.evaluate(() => document.fonts.ready);
+    const { opacity, buttonRight, windowRight } = await page.locator('.ll-mail').evaluate(scene => {
+      // Freeze the Mail scene in its visible slot, after its fade-in.
+      const animation = scene.getAnimations().find(a => a.animationName === 'll-scene');
+      animation.pause();
+      animation.currentTime = animation.effect.getTiming().delay + 1000;
+      const frame = scene.closest('.ll-win');
+      return {
+        opacity: getComputedStyle(scene).opacity,
+        buttonRight: scene.querySelector('.ll-btn').getBoundingClientRect().right,
+        windowRight: frame.getBoundingClientRect().left + frame.clientLeft + frame.clientWidth,
+      };
+    });
+    assert.equal(opacity, '1');
+    assert.ok(buttonRight <= windowRight + 1, `French Send button at 360px: ${buttonRight}px exceeds ${windowRight}px`);
+  } finally {
+    await page.close();
+  }
+}
+
 try {
+  await checkFrenchMailTitle();
   const review = await runReviewQA(browser, base, output);
   console.log(`${review.length} reconciled review regressions passed.`);
   if (!process.env.QA_REVIEW_ONLY) {
