@@ -57,6 +57,7 @@
 .pm-mac { position:relative; padding:46px var(--pad) 20px; border:1.5px dashed rgba(182,255,60,.55); border-radius:18px }
 .pm-mac-label { position:absolute; top:-9px; inset-inline-start:18px; padding:0 8px; background:#0a0f0c; color:#b6ff3c }
 .pm-flow { list-style:none; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); --dx:var(--gap); --dy:0px }
+.pm-flow > li { hyphens:auto; overflow-wrap:anywhere }
 .pm-flow > li + li::before { content:""; position:absolute; top:calc(50% - 5px); inset-inline-start:calc(-1 * var(--gap) - 1px); width:var(--gap); height:10px; background:linear-gradient(90deg,#b6ff3c,#3cf0ff); clip-path:polygon(0 40%,calc(100% - 8px) 40%,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,calc(100% - 8px) 60%,0 60%) }
 .pm-flow > li + li::after { content:""; position:absolute; top:calc(50% - 4px); inset-inline-start:calc(-1 * var(--gap) - 5px); width:8px; height:8px; border-radius:50%; background:#eaffc4; box-shadow:0 0 10px 3px rgba(182,255,60,.55); opacity:0; pointer-events:none }
 /* Mirror only the horizontal semantic flow; the narrow map still travels downward. */
@@ -100,7 +101,8 @@
 @keyframes pm-swap { from { opacity:0; transform:translateY(4px) } }
 
 /* ---------- Privacy: the fine print ---------- */
-.fine { display:grid; grid-template-columns:minmax(190px,.5fr) minmax(0,1.5fr); gap:28px clamp(28px,6vw,96px); margin-top:clamp(56px,7vw,96px) }
+/* Let the sticky index fit its longest word without painting over the article. */
+.fine { display:grid; grid-template-columns:minmax(min-content,.5fr) minmax(0,1.5fr); gap:28px clamp(28px,6vw,96px); margin-top:clamp(56px,7vw,96px) }
 .fine-index { align-self:start; position:sticky; top:100px; border-top:2px solid var(--ink); padding-top:14px }
 .fine-index h2 { font-size:clamp(26px,2.6vw,36px); font-weight:850; line-height:1.02; letter-spacing:-.045em }
 .fine-index nav { display:grid; justify-items:start; gap:4px; margin-top:16px; counter-reset:fi }
@@ -211,6 +213,7 @@
   .pm-disk { grid-template-columns:minmax(0,1fr) }
   .fine { grid-template-columns:minmax(0,1fr) }
   .fine-index { position:static }
+  .fine-index h2 { hyphens:auto; overflow-wrap:anywhere }
   .fine-index nav { display:flex; flex-wrap:wrap; gap:4px 18px }
   .rel { grid-template-columns:minmax(0,1fr); gap:18px }
   .rel-meta { position:relative; top:auto }

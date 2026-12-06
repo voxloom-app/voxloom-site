@@ -29,7 +29,7 @@ export async function runRTLLayoutQA(browser, base, output) {
     const ctx = await context({javaScriptEnabled, viewport:{width, height:960}});
     try {
       let page = await ctx.newPage();
-      for (const locale of locales) for (const file of ['download.html', 'get-mac.html']) {
+      for (const locale of [...locales,'ru','uk','pl','nl']) for (const file of ['download.html', 'get-mac.html']) {
         // Retire each real-timer handoff before the next independent layout load.
         await page.close();
         page = await ctx.newPage();
@@ -179,7 +179,7 @@ export async function runRTLLayoutQA(browser, base, output) {
     } finally { await ctx.close(); }
   }
   await writeFile(resolve(output, 'rtl-layout-qa.json'), JSON.stringify({completed:true, checks, errors, passed:checks.filter(check=>check.passed).length, failed:checks.filter(check=>!check.passed).length}, null, 2));
-  assert.equal(checks.length, 120, 'complete bounded regression matrix');
+  assert.equal(checks.length, 128 + 32 + 24, 'complete practice-field, privacy-flow and release-thread matrices');
   assert.equal(new Set(checks.map(check=>check.name)).size, checks.length, 'unique regression cases');
   assert.equal(errors.length, 0, errors.join('\n'));
   assert.equal(checks.filter(check => !check.passed).length, 0, `See ${resolve(output, 'rtl-layout-qa.json')}`);
