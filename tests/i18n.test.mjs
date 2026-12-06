@@ -54,14 +54,14 @@ test('contributors can extract exact message keys/context and validate all twent
   const extracted = run('extract');
   assert.equal(extracted.status, 0, extracted.stderr);
   const template = JSON.parse(extracted.stdout);
-  assert.equal(Object.keys(template).length, 367);
+  assert.equal(Object.keys(template).length, 366);
   assert.ok(Object.values(template).every((v) => v === ''));
   const context = run('context');
   assert.equal(context.status,0,context.stderr);
   assert.deepEqual(JSON.parse(context.stdout).map((x)=>x.source).sort(),Object.keys(template).sort());
   const status = run('status');
   assert.equal(status.status,0,status.stderr);
-  assert.match(status.stdout,/20 catalogs.*367 messages/);
+  assert.match(status.stdout,/20 catalogs.*366 messages/);
   assert.notEqual(run('unknown').status,0);
 });
 

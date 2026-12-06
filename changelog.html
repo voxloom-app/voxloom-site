@@ -82,7 +82,7 @@
                 <li class="hk" data-t>delivery</li>
                 <li class="dl" data-t><del>Clipboard fallback setting</del></li>
                 <li class="ad" data-t>Always pastes when it can&rsquo;t insert directly</li>
-                <li class="ad" data-t>Password fields are never pasted into or copied for</li>
+                <li class="ad" data-t>Skips password fields macOS marks as secure</li>
                 <li class="hk" data-t>settings</li>
                 <li class="dl" data-t><del>Output stop</del></li>
               </ul>
@@ -183,7 +183,7 @@
         <li data-t><b>Writing styles actually change the cleaned-up text.</b> With cleanup on, Formal removes filler words such as &ldquo;like&rdquo;, &ldquo;uh&rdquo; and &ldquo;ah&rdquo;, and rewrites more formally, without changing your meaning. Casual may keep conversational fillers. Very Casual keeps them and only tidies capitalization and punctuation (<a href="https://github.com/voxloom-app/voxloom/pull/199">#199</a>).</li>
         <li data-t><b>An optional larger cleanup model on Mac.</b> In Settings you can download Qwen3 4B (about 2.5 GB; it uses about 4 GB of memory while it runs). The first cleanup after launch takes longer than later ones. Voxloom still uses the smaller model unless you turn this on (<a href="https://github.com/voxloom-app/voxloom/pull/200">#200</a>).</li>
         <li data-t><b>Pasting works in Word and other apps again.</b> The Clipboard fallback setting is gone. When Voxloom can&rsquo;t insert text directly, it now always pastes through the clipboard, and if it can&rsquo;t paste it copies the text for you. During a paste the text is on the clipboard for about 1.5 seconds, then your previous clipboard comes back. If you had turned Clipboard fallback off, dictations that used to end Failed with nothing pasted now paste, or are copied (<a href="https://github.com/voxloom-app/voxloom/pull/209">#209</a>).</li>
-        <li data-t><b>Password fields are never pasted into or copied for.</b> Dictating into a field that macOS marks as a password field now ends Failed: nothing is pasted or copied. The text stays on Home, and in History when retention is on, so you can copy it yourself (<a href="https://github.com/voxloom-app/voxloom/pull/209">#209</a>).</li>
+        <li data-t><b>Password fields:</b> Dictating into a field that macOS marks as a password field now ends Failed: nothing is pasted or copied. The text stays on Home, and in History when retention is on, so you can copy it yourself (<a href="https://github.com/voxloom-app/voxloom/pull/209">#209</a>).</li>
         <li data-t><b>Settings has one less stop.</b> The Output stop is removed, so the settings map now has 5 stops plus Appearance (<a href="https://github.com/voxloom-app/voxloom/pull/209">#209</a>).</li>
         <li data-t>A successful paste is now labelled Pasted in History, instead of Unverified. Unverified is reserved for cases Voxloom really couldn&rsquo;t confirm (<a href="https://github.com/voxloom-app/voxloom/pull/204">#204</a>).</li>
       </ul>

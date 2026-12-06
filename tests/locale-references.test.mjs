@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { decode, extractMessages, parseHtml, walk } from '../scripts/i18n.mjs';
+import { decode, extractMessages, locales, parseHtml, walk } from '../scripts/i18n.mjs';
 import { renderSite } from '../scripts/site-build.mjs';
 
-// PR #18 review: product names, macOS settings names and literal app paths in
-// the Russian, Ukrainian, Polish and Dutch pages. Rendered in memory only.
+// Rendered product references across catalogs and literal app/settings labels
+// in the Russian, Ukrainian, Polish and Dutch pages. Rendered in memory only.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const built = await renderSite({ root, flag: '' });
 const reviewed = ['ru', 'uk', 'pl', 'nl'];
-const file = (tag, page) => tag === 'en' ? page : `${tag}/${page}`;
+const file = (tag, page) => [locales.find(locale => locale.tag === tag).prefix, page].filter(Boolean).join('/');
 const nodes = (html) => { const found = []; walk(parseHtml(html), (n) => found.push(n)); return found; };
 const markup = (html, n) => html.slice(n.start, n.end);
 const text = (html, n) => decode(html.slice(n.innerStart, n.innerEnd).replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
@@ -23,7 +23,7 @@ function only(name, predicate, label) {
   return text(html, matches[0]);
 }
 const homeTag = (tag) => only(file(tag, 'index.html'), (n, html) => n.attrs.class === 'll-tag' && text(html, n).includes('TypeScript'), 'dictionary illustration tag');
-const privacyFiles = (tag) => only(file(tag, 'privacy.html'), (n, html) => n.tag === 'li' && markup(html, n).startsWith('<li><b>') && markup(html, n).includes('<code>dictionary.json</code>'), 'local files item');
+const privacyFiles = (tag) => only(file(tag, 'privacy.html'), (n, html) => n.tag === 'li' && n.children[0]?.tag === 'b' && n.children.some(child => child.tag === 'code' && text(html, child) === 'dictionary.json'), 'local files item');
 const changelogItem = (tag, pull, anchor = '') => only(file(tag, 'changelog.html'), (n, html) => n.tag === 'li' && markup(html, n).includes(`/pull/${pull}"`) && text(html, n).includes(anchor), `#${pull} item`);
 
 test('Microsoft Word stays protected while Voxloom’s Word dictionary is translatable copy', () => {
@@ -56,8 +56,42 @@ test('ru, uk, pl and nl call the word dictionary a dictionary, not Microsoft Wor
   assert.equal(homeTag('en'), 'Word dictionary · kept as TypeScript');
 });
 
-test('Microsoft Word references keep the literal product name in English and reviewed locales', () => {
-  for (const tag of ['en', ...reviewed]) {
+test('no translated catalog attributes the app’s dictionary to Microsoft Word', () => {
+  for (const {tag} of locales.slice(1)) {
+    for (const copy of [homeTag(tag), privacyFiles(tag), changelogItem(tag, 155)]) {
+      assert.doesNotMatch(copy, /\bWord\b/, `${tag}: ${copy}`);
+    }
+  }
+});
+
+test('the four new privacy pages identify the desktop retention setting and choices', () => {
+  for (const tag of reviewed) {
+    const copy = only(file(tag, 'privacy.html'), (n, html) => n.tag === 'li' && n.children.some(
+      child => child.tag === 'b' && text(html, child) === 'Transcript retention'
+    ), 'desktop retention setting');
+    for (const choice of [/\bOff\b/, /\b30\b/, /\bUntil deleted\b/]) assert.match(copy, choice, tag);
+  }
+});
+
+test('the v0.6.0 changelog limits its password-field claim to fields macOS identifies', () => {
+  for (const {tag} of locales) {
+    const html = built[file(tag, 'changelog.html')];
+    const items = (version) => {
+      const panel = nodes(html).find(n => n.attrs.class === `dv-panel p${version}`);
+      return panel.children.find(n => n.tag === 'ul').children.map(n => text(html, n));
+    };
+    const qualified = items('050').find(line => line.includes('macOS'));
+    assert.ok(qualified && items('060').includes(qualified), `${tag}: use the OS-qualified summary`);
+    const note = nodes(html).find(n => n.tag === 'li' && markup(html, n).includes('/pull/209"') && text(html, n).includes('Home') && text(html, n).includes('Failed'));
+    assert.ok(note && text(html, note).includes('macOS'), `${tag}: missing qualified release note`);
+    const heading = text(html, note.children[0]).replace(/[\s:：]+$/u, '');
+    const privacy = built[file(tag, 'privacy.html')];
+    assert.ok(nodes(privacy).some(n => n.tag === 'dt' && text(privacy, n) === heading), `${tag}: use the neutral privacy topic, not a blanket guarantee`);
+  }
+});
+
+test('Microsoft Word references keep the literal product name in all locales', () => {
+  for (const {tag} of locales) {
     const name = file(tag, 'changelog.html');
     const pitch = only(name, (n) => n.attrs.class === 'lg-pitch', 'latest release pitch');
     const html = built[name];
