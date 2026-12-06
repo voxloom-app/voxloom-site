@@ -9,6 +9,8 @@ export const locales = [
   ['hi', 'hi', 'हिन्दी'], ['ar', 'ar', 'العربية', 'rtl'], ['bn', 'bn', 'বাংলা'],
   ['id', 'id', 'Bahasa Indonesia'], ['ur', 'ur', 'اردو', 'rtl'],
   ['pa-Guru', 'pa-guru', 'ਪੰਜਾਬੀ (ਗੁਰਮੁਖੀ)'], ['pa-Arab', 'pa-arab', 'پنجابی (شاہ مکھی)', 'rtl'],
+  ['ru', 'ru', 'Русский'], ['uk', 'uk', 'Українська'],
+  ['pl', 'pl', 'Polski'], ['nl', 'nl', 'Nederlands'],
 ].map(([tag, prefix, name, dir = 'ltr']) => ({ tag, prefix, name, dir }));
 
 export const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

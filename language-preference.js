@@ -1,6 +1,6 @@
 // Progressive enhancement only: static content and the native picker need no JS.
-const supported = ['en', 'fr', 'es', 'de', 'it', 'pt-BR', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'hi', 'ar', 'bn', 'id', 'ur', 'pa-Guru', 'pa-Arab'];
-const prefixes = ['', 'fr', 'es', 'de', 'it', 'pt-br', 'ja', 'ko', 'zh-hans', 'zh-hant', 'hi', 'ar', 'bn', 'id', 'ur', 'pa-guru', 'pa-arab'];
+const supported = ['en', 'fr', 'es', 'de', 'it', 'pt-BR', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'hi', 'ar', 'bn', 'id', 'ur', 'pa-Guru', 'pa-Arab', 'ru', 'uk', 'pl', 'nl'];
+const prefixes = ['', 'fr', 'es', 'de', 'it', 'pt-br', 'ja', 'ko', 'zh-hans', 'zh-hant', 'hi', 'ar', 'bn', 'id', 'ur', 'pa-guru', 'pa-arab', 'ru', 'uk', 'pl', 'nl'];
 export const preferenceKey = 'voxloom-language';
 const supportedChoice = value => typeof value === 'string' && supported.includes(value) ? value : null;
 
@@ -27,7 +27,7 @@ export function resolveLanguage(value) {
       const script = locale.script || locale.maximize().script;
       return script === 'Guru' ? 'pa-Guru' : script === 'Arab' ? 'pa-Arab' : null;
     }
-    const scripts = { hi: 'Deva', ar: 'Arab', bn: 'Beng', id: 'Latn', ur: 'Arab' };
+    const scripts = { hi: 'Deva', ar: 'Arab', bn: 'Beng', id: 'Latn', ur: 'Arab', ru: 'Cyrl', uk: 'Cyrl', pl: 'Latn', nl: 'Latn' };
     if (Object.hasOwn(scripts, locale.language) && locale.script && locale.script !== scripts[locale.language]) return null;
     if (locale.language === 'pt') return 'pt-BR';
     return supportedChoice(locale.language);

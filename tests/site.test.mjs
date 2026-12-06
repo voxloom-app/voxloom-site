@@ -270,14 +270,14 @@ test('build publishes only the website, never local tokens, docs or scripts', ()
     'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
     'manifest.webmanifest', 'assets/og.png',
   ];
-  const prefixes = ['fr', 'es', 'de', 'it', 'pt-br', 'ja', 'ko', 'zh-hans', 'zh-hant', 'hi', 'ar', 'bn', 'id', 'ur', 'pa-guru', 'pa-arab'];
+  const prefixes = ['fr', 'es', 'de', 'it', 'pt-br', 'ja', 'ko', 'zh-hans', 'zh-hant', 'hi', 'ar', 'bn', 'id', 'ur', 'pa-guru', 'pa-arab', 'ru', 'uk', 'pl', 'nl'];
   const expected = [...sourceFiles, ...prefixes.flatMap((l) => pages.map((p) => `${l}/${p}`)), 'sitemap.xml', 'robots.txt'].sort();
   const actual = readdirSync(resolve(root, 'public'), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => resolve(entry.parentPath, entry.name).slice(resolve(root, 'public').length + 1))
     .sort();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 102);
+  assert.equal(actual.length, 122);
   for (const file of sourceFiles) {
     const built = readFileSync(resolve(root, 'public', file));
     assert.deepEqual(built, expectedDisabledBytes(root, file), `${file} disabled build must match source with the analytics marker stripped`);
