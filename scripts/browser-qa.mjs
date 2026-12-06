@@ -39,20 +39,34 @@ async function checkFrenchMailTitle() {
   try {
     await page.goto(`${base}/fr/index.html`);
     await page.evaluate(() => document.fonts.ready);
-    const { opacity, buttonRight, windowRight } = await page.locator('.ll-mail').evaluate(scene => {
-      // Freeze the Mail scene in its visible slot, after its fade-in.
-      const animation = scene.getAnimations().find(a => a.animationName === 'll-scene');
-      animation.pause();
-      animation.currentTime = animation.effect.getTiming().delay + 1000;
-      const frame = scene.closest('.ll-win');
-      return {
-        opacity: getComputedStyle(scene).opacity,
-        buttonRight: scene.querySelector('.ll-btn').getBoundingClientRect().right,
-        windowRight: frame.getBoundingClientRect().left + frame.clientLeft + frame.clientWidth,
-      };
-    });
-    assert.equal(opacity, '1');
-    assert.ok(buttonRight <= windowRight + 1, `French Send button at 360px: ${buttonRight}px exceeds ${windowRight}px`);
+    const { opacity, visible, text, buttonBox, labelBox, frameLeft, frameRight } =
+      await page.locator('.ll-mail').evaluate(scene => {
+        // Freeze the Mail scene in its visible slot, after its fade-in.
+        const animation = scene.getAnimations().find(a => a.animationName === 'll-scene');
+        animation.pause();
+        animation.currentTime = animation.effect.getTiming().delay + 1000;
+        const frame = scene.closest('.ll-win');
+        const frameLeft = frame.getBoundingClientRect().left + frame.clientLeft;
+        const button = scene.querySelector('.ll-btn');
+        const label = document.createRange();
+        label.selectNodeContents(button);
+        return {
+          opacity: getComputedStyle(scene).opacity,
+          visible: button.checkVisibility({opacityProperty:true, visibilityProperty:true}),
+          text: button.textContent.trim(),
+          buttonBox: button.getBoundingClientRect().toJSON(),
+          labelBox: label.getBoundingClientRect().toJSON(),
+          frameLeft,
+          frameRight: frameLeft + frame.clientWidth,
+        };
+      });
+    assert.equal(opacity, '1', 'The Mail scene must be fully visible');
+    assert.equal(text, 'Envoyer');
+    assert.ok(visible, 'Envoyer must be visible at 360px');
+    assert.ok(buttonBox.left >= frameLeft - 1 && buttonBox.right <= frameRight + 1,
+      `Envoyer button at 360px: [${buttonBox.left}, ${buttonBox.right}] exceeds frame [${frameLeft}, ${frameRight}]`);
+    assert.ok(labelBox.width > 0 && labelBox.left >= buttonBox.left && labelBox.right <= buttonBox.right,
+      `Envoyer label at 360px: [${labelBox.left}, ${labelBox.right}] exceeds button [${buttonBox.left}, ${buttonBox.right}]`);
   } finally {
     await page.close();
   }
