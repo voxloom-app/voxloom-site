@@ -1,17 +1,25 @@
 name: Site checks
+# Keep metadata-only runs out of the publisher's latest-build selection.
+run-name: >-
+  ${{ github.event.action == 'edited' && github.event.changes.base.ref.from == '' &&
+      'Metadata edit only' || github.event_name == 'pull_request' &&
+      format('Site checks for PR {0}', github.event.number) || format('Site checks {0}', github.run_number) }}
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
 
 jobs:
   site:
+    # A skipped metadata check must not replace the normal merge check by name.
+    name: ${{ github.event.action == 'edited' && github.event.changes.base.ref.from == '' && 'metadata' || 'site' }}
+    if: github.event.action != 'edited' || github.event.changes.base.ref.from != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -48,6 +56,13 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm run build
+      - name: Include the exact head's public file list as data
+        run: |
+          node --input-type=module <<'JS'
+          import { writeFileSync } from 'node:fs';
+          import { outputFiles } from './scripts/site-build.mjs';
+          writeFileSync('public/preview-files.json', JSON.stringify(outputFiles()), { flag: 'wx' });
+          JS
       - name: Save checked site for preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -16,6 +16,12 @@ import zipfile
 from urllib.parse import urlsplit
 
 LIMIT = 16 * 1024 * 1024
+MANIFEST = 'preview-files.json'
+# Only the names may vary with the PR. The public path policy belongs to main.
+PUBLIC_PATH = re.compile(
+    r'(?:[a-z]{2}(?:-[a-z]{2,4})?/)?[A-Za-z0-9_-]+\.html'
+    r'|(?:assets/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.(?:css|js|svg|png|ico)'
+    r'|robots\.txt|sitemap\.xml|manifest\.webmanifest')
 MIME = {'css': 'text/css', 'html': 'text/html', 'js': 'text/javascript',
         'ico': 'image/x-icon', 'svg': 'image/svg+xml', 'png': 'image/png',
         'txt': 'text/plain', 'xml': 'application/xml', 'webmanifest': 'application/manifest+json'}
@@ -33,6 +39,11 @@ def revision(value):
     return value
 
 
+def marker(rev):
+    # Even a CSS-only change must produce distinguishable home page bytes.
+    return f'\n<!-- preview:{revision(rev)} -->\n'.encode('ascii')
+
+
 def url(pr):
     host = os.environ['PREVIEW_HOST']
     if not re.fullmatch(r'd[a-z0-9]+\.cloudfront\.net', host):
@@ -48,24 +59,32 @@ def mounted(pr, files):
             if name.endswith('.html') else data for name, data in files.items()}
 
 
-def bundle(raw, names):
-    if len(raw) > LIMIT or not 0 < len(names) <= 400 or 'index.html' not in names:
-        raise ValueError('Invalid artifact size or manifest')
+def bundle(raw):
+    if len(raw) > LIMIT:
+        raise ValueError('Invalid artifact size')
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         entries = archive.infolist()
-        if (len(entries) != len(set(names)) or set(archive.namelist()) != set(names)
+        paths = set(archive.namelist())
+        if (not 2 <= len(entries) <= 401 or len(entries) != len(paths)
+                or not {'index.html', MANIFEST} <= paths
+                or archive.getinfo(MANIFEST).file_size > 65536
                 or sum(item.file_size for item in entries) > LIMIT):
             raise ValueError('Unexpected preview contents')
         files = {}
         for item in entries:
             name = item.filename
-            if (not re.fullmatch(r'(?:[A-Za-z0-9_-]+/)?[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+', name)
-                    or name != item.orig_filename or name.rsplit('.', 1)[-1] not in MIME
+            if (name != item.orig_filename or len(name) > 160
+                    or (name != MANIFEST and not PUBLIC_PATH.fullmatch(name))
                     or stat.S_IFMT(item.external_attr >> 16) not in (0, stat.S_IFREG)
                     or item.compress_type not in (zipfile.ZIP_DEFLATED, zipfile.ZIP_STORED)
                     or item.flag_bits & 1 or not 0 < item.file_size <= 5 * 1024 * 1024):
                 raise ValueError('Unsafe preview entry')
             files[name] = archive.read(item)
+        # The head manifest detects missing/extra files; it never grants access.
+        names = json.loads(files.pop(MANIFEST))
+        if (not isinstance(names, list) or len(names) != len(files)
+                or not all(isinstance(name, str) for name in names) or set(names) != set(files)):
+            raise ValueError('Preview manifest mismatch')
         return files
 
 
@@ -88,21 +107,37 @@ class Store:
         self.bucket = ('--bucket', bucket, '--expected-bucket-owner', match[1])
         self.kvs = ('--kvs-arn', kvs)
 
-    def routes(self):
+    def _entries(self, prefix):
         data = aws('cloudfront-keyvaluestore', 'list-keys', *self.kvs)
-        return {number(item['Key'].removeprefix('pr-')): revision(item['Value'])
-                for item in data['Items'] if item['Key'].startswith('pr-')}
+        return {number(item['Key'].removeprefix(prefix)): item['Value']
+                for item in data.get('Items', []) if item['Key'].startswith(prefix)}
+
+    def routes(self):
+        return {pr: revision(value) for pr, value in self._entries('pr-').items()}
+
+    def pending(self):
+        # The edge only reads pr-N. A pending status survives object deletion.
+        return self._entries('notice-')
+
+    def remember(self, pr, value):
+        # Status writes are serialized alongside route updates by the workflow.
+        self._change('notice-', pr, self.pending().get(pr), value)
 
     def switch(self, pr, expected, new):
+        self._change('pr-', pr, expected, revision(new) if new is not None else None)
+
+    def _change(self, prefix, pr, expected, new):
         tag = aws('cloudfront-keyvaluestore', 'describe-key-value-store', *self.kvs)['ETag']
-        if self.routes().get(pr) != expected:
+        if self._entries(prefix).get(pr) != expected:
             raise RuntimeError('Preview changed while publishing')
-        args = (*self.kvs, '--if-match', tag, '--key', 'pr-' + number(pr))
+        if expected == new:
+            return
+        args = (*self.kvs, '--if-match', tag, '--key', prefix + number(pr))
         if new is None:
             aws('cloudfront-keyvaluestore', 'delete-key', *args)
         else:
-            aws('cloudfront-keyvaluestore', 'put-key', *args, '--value', revision(new))
-        if self.routes().get(pr) != new:
+            aws('cloudfront-keyvaluestore', 'put-key', *args, '--value', new)
+        if self._entries(prefix).get(pr) != new:
             raise RuntimeError('Preview pointer did not match')
 
     def put(self, pr, rev, files):
@@ -129,44 +164,67 @@ class Store:
         data = aws('s3api', 'list-objects-v2', *self.bucket, '--prefix', 'pr/', '--delimiter', '/')
         return {number(row['Prefix'].split('/')[1]) for row in data.get('CommonPrefixes', [])}
 
-    def remove(self, pr):
+    def inventory(self, pr, rev):
+        # An immutable revision fits in one page. Compare the whole inventory,
+        # not just index.html, before restoring after an interrupted deletion.
+        prefix = f'pr/{number(pr)}/{revision(rev)}/'
+        page = aws('s3api', 'list-objects-v2', *self.bucket, '--prefix', prefix,
+                   '--no-paginate', '--max-keys', '500')
+        rows = sorted((v['Key'], v['Size'], v['ETag']) for v in page.get('Contents', []))
+        if page.get('IsTruncated') or not all(key.startswith(prefix) for key, _, _ in rows):
+            raise RuntimeError('Invalid preview inventory')
+        if not any(key == prefix + 'index.html' for key, _, _ in rows):
+            return ''
+        return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+    def remove(self, pr, allowed):
         prefix = f'pr/{number(pr)}/'
         while True:
             page = aws('s3api', 'list-objects-v2', *self.bucket, '--prefix', prefix,
                        '--no-paginate', '--max-keys', '500')
             objects = [{'Key': item['Key']} for item in page.get('Contents', [])]
             if not objects:
-                return
+                return True
             if any(not item['Key'].startswith(prefix) for item in objects):
                 raise RuntimeError('Wrong preview prefix')
             with tempfile.TemporaryDirectory() as folder:
                 path = Path(folder) / 'batch.json'
                 path.write_text(json.dumps({'Objects': objects, 'Quiet': True}))
+                if not allowed(objects):
+                    return False
                 result = aws('s3api', 'delete-objects', *self.bucket, '--delete', path.as_uri())
                 if result.get('Errors'):
                     raise RuntimeError('Preview cleanup incomplete')
 
     @staticmethod
-    def verify(pr, home):
+    def verify(pr, home, samples=None, *, expected_revision=None):
         # No redirects, authentication, cookies or JavaScript in the public probe.
         target = urlsplit(url(pr))
-        consecutive = 0
-        for _ in range(20):
-            matched = False
+
+        def matches(path, content):
             client = http.client.HTTPSConnection(target.netloc, timeout=5)
             try:
-                client.request('GET', target.path)
+                client.request('GET', target.path + path)
                 response = client.getresponse()
                 if ('noindex' in response.getheader('X-Robots-Tag', '').lower()
                         and 'no-store' in response.getheader('Cache-Control', '').lower()):
-                    if home is None:
-                        matched = response.status == 404
-                    elif response.status == 200:
-                        matched = response.read(len(home) + 1) == home
+                    if expected_revision is not None:
+                        # A repair job no longer has the original build artifact.
+                        body = response.read(LIMIT + 1)
+                        return (response.status == 200 and len(body) <= LIMIT
+                                and body.endswith(marker(expected_revision)))
+                    if content is None:
+                        return response.status == 404
+                    return response.status == 200 and response.read(len(content) + 1) == content
             except (OSError, http.client.HTTPException):
                 pass
             finally:
                 client.close()
+            return False
+
+        consecutive = 0
+        for _ in range(20):
+            matched = matches('', home) and all(matches(k, v) for k, v in (samples or {}).items())
             # Different edge workers can see the new route at different times.
             consecutive = consecutive + 1 if matched else 0
             if consecutive == 3:

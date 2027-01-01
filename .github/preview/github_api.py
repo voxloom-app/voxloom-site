@@ -3,8 +3,8 @@ import hashlib
 import http.client
 import json
 import os
+import re
 import ssl
-import subprocess
 from urllib.parse import urlencode, urlsplit
 
 from delivery import LIMIT, bundle, number
@@ -13,6 +13,18 @@ REPO = 'voxloom-app/voxloom-site'
 CI = '.github/workflows/ci.yml'
 MARKER = '<!-- voxloom-site-preview -->'
 BOT = 'github-actions[bot]'
+
+
+def check_pr(run):
+    # Run titles identify the triggering PR, not just a reusable branch/SHA.
+    # Never take a title over conflicting GitHub association data.
+    match = re.fullmatch(r'Site checks for PR ([1-9][0-9]{0,9})', run.get('display_title') or '')
+    if not match:
+        return None
+    linked = run.get('pull_requests') or []
+    if linked and (len(linked) != 1 or str(linked[0]['number']) != match[1]):
+        return None
+    return match[1]
 
 
 def request(path, method='GET', body=None, download=False):
@@ -56,6 +68,8 @@ def pages(path, **filters):
     page = 1
     while True:
         rows = request(path + '?' + urlencode(dict(filters, per_page=100, page=page)))
+        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+            raise ValueError('Invalid GitHub page')
         yield from rows
         if len(rows) < 100:
             return
@@ -73,25 +87,44 @@ class GitHub:
         return request('pulls/' + number(pr))
 
     def candidate(self, run):
-        # workflow_run.pull_requests is sometimes empty even for an internal PR.
+        pr = check_pr(run)
+        if not pr or run.get('pull_requests'):
+            return pr
+        # An empty association is usable only for an unambiguous head. Include
+        # closed and retargeted PRs as well, so a sibling can't inherit a run.
         owner = REPO.split('/')[0]
-        matches = [str(pr['number']) for pr in pages('pulls', state='open', base='main',
-                                                     head=owner + ':' + run['head_branch'])
-                   if pr['head']['sha'] == run['head_sha'] and pr['head']['ref'] == run['head_branch']
-                   and (pr['head']['repo'] or {}).get('full_name') == REPO]
-        return number(matches[0]) if len(matches) == 1 else None
+        matches = [str(row['number']) for row in pages('pulls', state='all',
+                                                       head=owner + ':' + run['head_branch'])
+                   if row['head']['sha'] == run['head_sha'] and row['head']['ref'] == run['head_branch']
+                   and (row['head']['repo'] or {}).get('full_name') == REPO]
+        return pr if matches == [pr] else None
 
     def latest(self, run):
+        pr = self.candidate(run)
+        if not pr:
+            return False
         query = urlencode({'event': 'pull_request', 'head_sha': run['head_sha'],
                            'branch': run['head_branch'], 'per_page': 100})
         result = request('actions/workflows/ci.yml/runs?' + query)
-        if result['total_count'] > 100:
+        if not isinstance(result, dict) or result['total_count'] > 100:
             raise RuntimeError('Ambiguous CI history')
-        runs = [r for r in result['workflow_runs'] if (r.get('head_repository') or {}).get('full_name') == REPO
-                and r['path'] == CI and r['head_branch'] == run['head_branch']]
-        latest = max(runs, key=lambda r: r['run_number'])
         fields = ('id', 'run_attempt', 'head_sha', 'workflow_id', 'status', 'conclusion')
-        return all(run[k] == latest[k] for k in fields)
+        found = False
+        for row in result['workflow_runs']:
+            if ((row.get('head_repository') or {}).get('full_name') != REPO or row['path'] != CI
+                    or row['head_branch'] != run['head_branch'] or row['head_sha'] != run['head_sha']
+                    or row['run_number'] < run['run_number'] or row.get('display_title') == 'Metadata edit only'):
+                continue
+            # Only a positively identified sibling can be ignored. A title and
+            # association that disagree are not proof the older run is current.
+            owner = self.candidate(row)
+            if not owner:
+                raise RuntimeError('Ambiguous CI ownership')
+            if owner == pr:
+                if not all(run[k] == row[k] for k in fields):
+                    return False
+                found = True
+        return found
 
     def artifact(self, run):
         name = f"preview-{run['id']}-{run['run_attempt']}"
@@ -105,10 +138,7 @@ class GitHub:
         raw = request(f"actions/artifacts/{artifact['id']}/zip", download=True)
         if 'sha256:' + hashlib.sha256(raw).hexdigest() != artifact['digest']:
             raise ValueError('Artifact checksum mismatch')
-        # This is the trusted base checkout only, never the pull request.
-        script = "import {outputFiles} from './scripts/site-build.mjs'; console.log(JSON.stringify(outputFiles()))"
-        names = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', script], timeout=10))
-        files = bundle(raw, names)
+        files = bundle(raw)
         # Let crawlers see the HTTP noindex directive. Don't advertise a sitemap.
         files['robots.txt'] = b'User-agent: *\nAllow: /\n'
         return files

@@ -1,0 +1,23 @@
+name: Preview lifecycle
+run-name: >-
+  ${{ github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action == 'closed' || github.event.changes.base.ref.from == 'main') &&
+      format('Recheck preview {0}', github.event.number) || 'No preview change' }}
+
+on:
+  pull_request:
+    types: [closed, edited]
+
+# This is a signal, never a publisher. No checkout, environment or credentials.
+permissions: {}
+
+jobs:
+  signal:
+    if: >-
+      github.repository == 'voxloom-app/voxloom-site' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action == 'closed' || github.event.changes.base.ref.from == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: printf '%s\n' 'Request preview eligibility check on the default branch.'
