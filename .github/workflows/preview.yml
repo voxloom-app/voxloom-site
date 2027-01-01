@@ -1,0 +1,63 @@
+name: Site previews
+
+on:
+  workflow_run:
+    workflows: [Site checks]
+    types: [completed]
+  pull_request_target:
+    types: [closed, edited]
+  schedule:
+    - cron: '37 5 * * *'
+
+permissions: {}
+
+jobs:
+  preview:
+    if: >-
+      github.repository == 'voxloom-app/voxloom-site' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'pull_request_target' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        (github.event.action == 'closed' || github.event.changes.base.ref.from == 'main')) ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.actor.type == 'User'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    environment:
+      name: site-previews
+      deployment: false
+    concurrency:
+      group: site-preview-writes
+      queue: max
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      id-token: write
+    steps:
+      # Only trusted default-branch code runs here, including for cleanup.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.PREVIEW_ROLE }}
+          aws-region: us-east-2
+          role-session-name: preview-${{ github.run_id }}
+          role-duration-seconds: 900
+          mask-aws-account-id: true
+      - name: Reconcile preview
+        run: python3 -B .github/preview/preview.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_BUCKET: ${{ secrets.PREVIEW_BUCKET }}
+          PREVIEW_ROUTES: ${{ secrets.PREVIEW_ROUTES }}
+          PREVIEW_HOST: ${{ secrets.PREVIEW_HOST }}

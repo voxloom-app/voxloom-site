@@ -1,16 +1,19 @@
 // Progressive enhancement only: static content and the native picker need no JS.
 const supported = ['en', 'fr', 'es', 'de', 'it', 'pt-BR', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'hi', 'ar', 'bn', 'id', 'ur', 'pa-Guru', 'pa-Arab', 'ru', 'uk', 'pl', 'nl'];
 const prefixes = ['', 'fr', 'es', 'de', 'it', 'pt-br', 'ja', 'ko', 'zh-hans', 'zh-hant', 'hi', 'ar', 'bn', 'id', 'ur', 'pa-guru', 'pa-arab', 'ru', 'uk', 'pl', 'nl'];
-export const preferenceKey = 'voxloom-language';
+// The module is always at the site root, including when hosted under a PR path.
+const moduleUrl = new URL(import.meta.url);
+const root = moduleUrl.protocol === 'file:' ? '' : new URL('.', moduleUrl).pathname.slice(0, -1);
+export const preferenceKey = 'voxloom-language' + root;
 const supportedChoice = value => typeof value === 'string' && supported.includes(value) ? value : null;
 
 export function initialDestination(url, saved, languages) {
-  if (!['/', '/index.html'].includes(url.pathname)) return null;
+  if (![root + '/', root + '/index.html'].includes(url.pathname)) return null;
   // This narrow signal also keeps explicit English usable when storage is blocked.
   if (url.searchParams.getAll('lang').length === 1 && url.searchParams.get('lang') === 'en') return null;
   const choice = supportedChoice(saved) || (Array.isArray(languages) ? languages.map(resolveLanguage).find(Boolean) : null) || 'en';
   const prefix = prefixes[supported.indexOf(choice)];
-  return prefix ? `/${prefix}/index.html${url.search}${url.hash}` : null;
+  return prefix ? `${root}/${prefix}/index.html${url.search}${url.hash}` : null;
 }
 
 export function resolveLanguage(value) {
@@ -49,7 +52,7 @@ export function enhanceLanguagePicker(window) {
       const url = new URL(link.href);
       const prefix = prefixes[supported.indexOf(choice)];
       const allowed = ['index.html', 'download.html', 'privacy.html', 'changelog.html'].map(page => prefix ? `/${prefix}/${page}` : page === 'index.html' ? '/' : `/${page}`);
-      if (url.origin !== location.origin || !allowed.includes(url.pathname)) continue;
+      if (url.origin !== location.origin || !allowed.some(path => root + path === url.pathname)) continue;
       bindings.push({link, choice, path:url.pathname});
     }
     const refreshLinks = () => {
@@ -69,7 +72,7 @@ export function enhanceLanguagePicker(window) {
         const englishPaths = ['/', '/index.html', '/download.html', '/get-mac.html', '/privacy.html', '/changelog.html'];
         for (const link of document.querySelectorAll('a[href]:not([hreflang])')) {
           const target = new URL(link.href);
-          if (target.origin !== current.origin || !englishPaths.includes(target.pathname)) continue;
+          if (target.origin !== current.origin || !englishPaths.some(path => root + path === target.pathname)) continue;
           target.searchParams.set('lang', 'en');
           link.href = target.pathname + target.search + target.hash;
         }
