@@ -15,14 +15,17 @@ NEXT = 'b' * 40
 REV = SHA + '-23-1'
 REPO = dict(id=1, full_name=p.REPO, default_branch='main')
 RUN = dict(event='push', head_sha=SHA, head_branch='main', head_repository=REPO, path=p.CI,
+           created_at='2026-12-01T00:00:04Z',
            status='completed', conclusion='success', workflow_id=17, id=43, run_attempt=2)
 ENV = dict(GITHUB_EVENT_NAME='workflow_run', GITHUB_REF=p.MAIN, GITHUB_SHA=SHA, GITHUB_REPOSITORY=p.REPO)
 
 
 def tip():
-    pr = dict(merged=True, baseRefName='main', baseRepository={'databaseId': 1}, mergeCommit={'oid': SHA})
+    pr = dict(merged=True, mergedAt='2026-12-01T00:00:00Z', baseRefName='main',
+              baseRepository={'databaseId': 1}, mergeCommit={'oid': SHA})
     commit = dict(oid=SHA, associatedPullRequests=dict(nodes=[pr], totalCount=1))
-    return dict(databaseId=1, defaultBranchRef=dict(name='main', target=commit))
+    rule = dict(allowsForcePushes=False, allowsDeletions=False)
+    return dict(databaseId=1, defaultBranchRef=dict(name='main', target=commit, refUpdateRule=rule))
 
 
 class Provenance(unittest.TestCase):
@@ -55,6 +58,28 @@ class Provenance(unittest.TestCase):
         request.return_value = dict(RUN, run_attempt=3)
         with self.assertRaises(RuntimeError):
             p.current(RUN)
+
+    def test_old_merge_and_rewritable_main_are_not_authority(self):
+        replay = dict(RUN, id=44, created_at='2026-12-02T00:00:00Z')
+        self.assertFalse(p.merged_tip(tip(), replay))
+        for field in ['allowsForcePushes', 'allowsDeletions']:
+            state = tip()
+            state['defaultBranchRef']['refUpdateRule'][field] = True
+            self.assertFalse(p.merged_tip(state, RUN))
+        state = tip()
+        state['defaultBranchRef']['refUpdateRule'] = None
+        self.assertFalse(p.merged_tip(state, RUN))
+
+    @patch.object(p.subprocess, 'run')
+    @patch.object(p, 'request')
+    def test_second_push_of_the_same_merge_is_rejected_but_ci_retry_is_allowed(self, request, gh):
+        gh.return_value.stdout = json.dumps({'data': {'repository': tip()}})
+        request.side_effect = [RUN, dict(total_count=1, workflow_runs=[RUN])]
+        p.current(RUN)
+        replay = dict(RUN, id=44)
+        request.side_effect = [replay, dict(total_count=2, workflow_runs=[replay, RUN])]
+        with self.assertRaises(RuntimeError):
+            p.current(replay)
 
     def test_release_bundle_keeps_production_robots(self):
         files = {k: b'file' for k in ('index.html', 'download.html', 'get-mac.html', 'privacy.html',
@@ -117,13 +142,15 @@ class Promotion(unittest.TestCase):
 
     def test_immutable_trial_before_confirmation(self):
         self.run_deploy()
-        trial, confirmed = self.store.changes
+        pending, trial, confirmed = self.store.changes
+        self.assertEqual(pending, {'live': 'origin', 'pending': REV})
         self.assertEqual(trial['live'], 'origin')
         self.assertEqual(trial['trial'], REV)
         self.assertTrue(trial['until'] > p.time.time())
         self.assertEqual(confirmed, {'live': REV, 'previous': 'origin'})
         self.assertTrue(self.store.staged[1]['index.html'].endswith(p.marker(REV)))
-        self.verify.assert_called_once_with(self.files)
+        self.verify.assert_called_once_with(self.store.staged[1])
+        self.assertEqual(self.files['index.html'], b'home')
 
     def test_failed_staging_never_switches(self):
         with patch.object(self.store, 'stage', side_effect=RuntimeError), self.assertRaises(RuntimeError):
@@ -137,9 +164,22 @@ class Promotion(unittest.TestCase):
         self.assertFalse(self.store.changes)
 
     def test_head_changed_during_verification(self):
-        self.check.side_effect = [None, RuntimeError]
+        self.check.side_effect = [None, None, RuntimeError]
         with self.assertRaises(RuntimeError):
             self.run_deploy()
+        self.verify.assert_called_once()
+        self.assertEqual(self.store.state, {'live': 'origin'})
+
+    def test_superseded_pending_release_never_serves(self):
+        def check(run):
+            if self.store.state.get('pending') == REV:
+                raise RuntimeError('A newer PR merged')
+
+        self.check.side_effect = check
+        with self.assertRaises(RuntimeError):
+            self.run_deploy()
+        self.assertFalse(any('trial' in state for state in self.store.changes))
+        self.verify.assert_not_called()
         self.assertEqual(self.store.state, {'live': 'origin'})
 
     def test_failed_probes_revert_to_previous(self):
@@ -163,6 +203,156 @@ class Promotion(unittest.TestCase):
     def test_out_of_band_rollback_wins(self):
         other = {'live': NEXT + '-999-1'}
         self.verify.side_effect = lambda _: self.store.change(self.store.tag, other)
+        with self.assertRaises(RuntimeError):
+            self.run_deploy()
+        self.assertEqual(self.store.state, other)
+
+    def test_confirmation_applied_while_rollback_in_flight(self):
+        change = self.store.change
+        delayed = []
+
+        def write(tag, state):
+            if state.get('live') == REV:
+                delayed.append((tag, state))
+                raise TimeoutError
+            if delayed:
+                change(*delayed.pop())
+            return change(tag, state)
+
+        self.store.change = write
+        self.run_deploy()
+        self.assertEqual(self.store.state, {'live': REV, 'previous': 'origin'})
+
+    def test_delayed_confirmation_cannot_replace_completed_rollback(self):
+        change = self.store.change
+        delayed = []
+
+        def write(tag, state):
+            if state.get('live') == REV:
+                delayed.append((tag, state))
+                raise TimeoutError
+            return change(tag, state)
+
+        self.store.change = write
+        with self.assertRaises(TimeoutError):
+            self.run_deploy()
+        with self.assertRaises(RuntimeError):
+            change(*delayed.pop())
+        self.assertEqual(self.store.state, {'live': 'origin'})
+
+    def test_failed_or_interrupted_release_keeps_previous_target(self):
+        stable = {'live': NEXT + '-9-2', 'previous': 'origin'}
+        self.store.state = stable.copy()
+        self.verify.side_effect = RuntimeError
+        with self.assertRaises(RuntimeError):
+            self.run_deploy()
+        self.assertEqual(self.store.state, stable)
+        self.verify.side_effect = KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_deploy()
+        self.assertEqual(self.store.state['previous'], 'origin')
+        with patch.object(self.store, 'stage', side_effect=RuntimeError), self.assertRaises(RuntimeError):
+            self.run_deploy()
+        self.assertEqual(self.store.state, stable)
+
+    def lose_reply(self, field):
+        change = self.store.change
+
+        def write(tag, state):
+            saved = change(tag, state)
+            if state.get(field) == REV:
+                raise TimeoutError
+            return saved
+
+        self.store.change = write
+
+    def test_lost_trial_reply_restores_immediately(self):
+        self.lose_reply('trial')
+        with self.assertRaises(TimeoutError):
+            self.run_deploy()
+        self.assertEqual(self.store.state, {'live': 'origin'})
+        self.verify.assert_not_called()
+
+    def test_lost_confirmation_reply_reconciles_verified_release(self):
+        self.lose_reply('live')
+        self.run_deploy()
+        self.assertEqual(self.store.state, {'live': REV, 'previous': 'origin'})
+
+    def test_unaccepted_trial_write_cannot_arrive_after_cleanup(self):
+        change = self.store.change
+        delayed = []
+
+        def write(tag, state):
+            if 'trial' in state:
+                delayed.append((tag, state))
+                raise TimeoutError
+            return change(tag, state)
+
+        self.store.change = write
+        with self.assertRaises(TimeoutError):
+            self.run_deploy()
+        with self.assertRaises(RuntimeError):
+            change(*delayed[0])
+        self.assertEqual(self.store.state, {'live': 'origin'})
+
+    def test_successor_fences_interrupted_activation_landing_during_recovery(self):
+        change = self.store.change
+        delayed = []
+
+        def interrupt(tag, state):
+            if 'trial' in state:
+                delayed.append((tag, state))
+                raise KeyboardInterrupt
+            return change(tag, state)
+
+        self.store.change = interrupt
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_deploy()
+
+        def race(tag, state):
+            if delayed:
+                change(*delayed.pop())
+            return change(tag, state)
+
+        self.store.change = race
+        other = SHA + '-24-1'
+        p.deploy(self.store, RUN, other, {'index.html': b'next'})
+        self.assertEqual(self.store.state, {'live': other, 'previous': 'origin'})
+
+    def test_cleanup_never_undoes_a_concurrent_operator_write(self):
+        rollback = {'live': NEXT + '-873-2'}
+        change = self.store.change
+
+        def race(tag, state):
+            if 'trial' in state:
+                change(tag, rollback)
+                raise TimeoutError
+            return change(tag, state)
+
+        self.store.change = race
+        with self.assertRaises((TimeoutError, RuntimeError)):
+            self.run_deploy()
+        self.assertEqual(self.store.state, rollback)
+
+    def test_main_changes_while_confirmation_is_in_flight(self):
+        def check(run):
+            if self.store.state['live'] == REV:
+                raise RuntimeError('Superseded')
+
+        self.check.side_effect = check
+        with self.assertRaises(RuntimeError):
+            self.run_deploy()
+        self.assertEqual(self.store.state, {'live': 'origin'})
+
+    def test_operator_wins_during_post_confirmation_check(self):
+        other = {'live': NEXT + '-13-2'}
+
+        def check(run):
+            if self.store.state['live'] == REV:
+                self.store.change(self.store.tag, other)
+                raise RuntimeError('Superseded')
+
+        self.check.side_effect = check
         with self.assertRaises(RuntimeError):
             self.run_deploy()
         self.assertEqual(self.store.state, other)

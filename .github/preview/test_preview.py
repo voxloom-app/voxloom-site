@@ -8,6 +8,7 @@ import tempfile
 import unittest
 import warnings
 import zipfile
+import zlib
 from unittest.mock import ANY, Mock, patch
 
 import preview
@@ -30,6 +31,37 @@ def artifact(entries, names=None):
 
 
 class ArtifactTests(unittest.TestCase):
+    def test_deflated_data_honours_the_actual_output_budget(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, 'w', zipfile.ZIP_DEFLATED) as z:
+            z.writestr('index.html', b'page')
+            z.writestr('preview-files.json', '["index.html"]')
+        raw = data.getvalue()
+        self.assertEqual(bundle(raw), {'index.html': b'page'})
+        # Model inconsistent size metadata with a tiny in-memory fixture.
+        original = zipfile.ZipFile.infolist
+
+        def inconsistent(archive):
+            info = archive.getinfo('index.html')
+            info.file_size = 2
+            info.CRC = zlib.crc32(b'pa')
+            return original(archive)
+
+        with patch.object(zipfile.ZipFile, 'infolist', inconsistent), self.assertRaises(ValueError):
+            bundle(raw)
+
+    def test_deflate_limit_includes_one_overflow_byte_and_requires_eof(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, 'w', zipfile.ZIP_DEFLATED) as z:
+            z.writestr('index.html', b'page')
+            z.writestr('preview-files.json', '["index.html"]')
+        decoder = Mock(eof=False, unused_data=b'', unconsumed_tail=b'')
+        decoder.decompress.return_value = b'page'
+        with patch.object(zlib, 'decompressobj', return_value=decoder), self.assertRaises(ValueError):
+            bundle(data.getvalue())
+        decoder.decompress.assert_called_once_with(ANY, 5)
+        decoder.flush.assert_not_called()
+
     def test_mount_only_local_root_links(self):
         page = (b'<a href="/fr/index.html?x=2#more"><script src="/language-preference.js">'
                 b'<a href="//example.org"><a href="https://example.org/"><a href="guide.html">')

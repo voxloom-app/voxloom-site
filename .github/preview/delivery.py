@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import time
 import zipfile
+import zlib
 from urllib.parse import urlsplit
 
 LIMIT = 16 * 1024 * 1024
@@ -59,15 +60,35 @@ def mounted(pr, files):
             if name.endswith('.html') else data for name, data in files.items()}
 
 
+def read_entry(archive, stream, item):
+    # Let ZipFile validate the local header and filename. Read the payload
+    # from the same seekable buffer, without ZipExtFile's implicit truncation
+    # to a possibly incorrect declared size or an unbounded decoder flush.
+    with archive.open(item):
+        data = stream.read(item.compress_size)
+    if len(data) != item.compress_size:
+        raise ValueError('Truncated ZIP entry')
+    if item.compress_type == zipfile.ZIP_DEFLATED:
+        decoder = zlib.decompressobj(-zlib.MAX_WBITS)
+        data = decoder.decompress(data, item.file_size + 1)
+        if not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
+            raise ValueError('Invalid or oversized ZIP stream')
+    if len(data) != item.file_size or zlib.crc32(data) != item.CRC:
+        raise ValueError('ZIP size or checksum mismatch')
+    return data
+
+
 def bundle(raw):
     if len(raw) > LIMIT:
         raise ValueError('Invalid artifact size')
-    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+    stream = io.BytesIO(raw)
+    with zipfile.ZipFile(stream) as archive:
         entries = archive.infolist()
         paths = set(archive.namelist())
         if (not 2 <= len(entries) <= 401 or len(entries) != len(paths)
                 or not {'index.html', MANIFEST} <= paths
                 or archive.getinfo(MANIFEST).file_size > 65536
+                or sum(item.compress_size for item in entries) > len(raw)
                 or sum(item.file_size for item in entries) > LIMIT):
             raise ValueError('Unexpected preview contents')
         files = {}
@@ -79,7 +100,7 @@ def bundle(raw):
                     or item.compress_type not in (zipfile.ZIP_DEFLATED, zipfile.ZIP_STORED)
                     or item.flag_bits & 1 or not 0 < item.file_size <= 5 * 1024 * 1024):
                 raise ValueError('Unsafe preview entry')
-            files[name] = archive.read(item)
+            files[name] = read_entry(archive, stream, item)
         # The head manifest detects missing/extra files; it never grants access.
         names = json.loads(files.pop(MANIFEST))
         if (not isinstance(names, list) or len(names) != len(files)

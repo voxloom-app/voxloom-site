@@ -1,6 +1,7 @@
 """Promote an already tested website. Never build or extract an artifact here."""
 import base64
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 import hashlib
 import http.client
 import json
@@ -12,17 +13,22 @@ import sys
 import tempfile
 import time
 
+# Isolated Python does not put the script directory on the import path.
 # Only import trusted helpers checked out from main, not downloaded files.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'preview'))
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / 'preview')]
+import routes
 from delivery import LIMIT, MIME, bundle, marker, revision
 from github_api import CI, REPO, request
 
 MAIN = 'refs/heads/main'
 MERGE = '''query {
   repository(owner: "voxloom-app", name: "voxloom-site") {
-    databaseId defaultBranchRef { name target { oid ... on Commit {
+    databaseId defaultBranchRef { name
+      refUpdateRule { allowsForcePushes allowsDeletions }
+      target { oid ... on Commit {
       associatedPullRequests(first: 1) { totalCount nodes {
-        merged baseRefName baseRepository { databaseId } mergeCommit { oid }
+        merged mergedAt baseRefName baseRepository { databaseId } mergeCommit { oid }
       } }
     } } }
   }
@@ -53,20 +59,34 @@ def merged_tip(repo, run):
     branch = repo['defaultBranchRef']
     tip = branch['target']
     linked = tip['associatedPullRequests']
-    if (repo['databaseId'] != run['head_repository']['id'] or branch['name'] != 'main'
+    rule = branch.get('refUpdateRule') or {}
+    if (rule.get('allowsForcePushes') is not False or rule.get('allowsDeletions') is not False
+            or repo['databaseId'] != run['head_repository']['id'] or branch['name'] != 'main'
             or tip['oid'] != run['head_sha'] or linked['totalCount'] != 1 or len(linked['nodes']) != 1):
         return False
     pr = linked['nodes'][0]
+    if not pr.get('mergedAt'):
+        return False
+    # Compare the original CI creation time, not the start of a later retry.
+    created = datetime.fromisoformat(run['created_at'].replace('Z', '+00:00'))
+    merged = datetime.fromisoformat(pr['mergedAt'].replace('Z', '+00:00'))
     return (pr['merged'] is True and pr['baseRefName'] == 'main'
+            and -30 <= (created - merged).total_seconds() <= 600
             and pr['baseRepository']['databaseId'] == repo['databaseId']
             and (pr.get('mergeCommit') or {}).get('oid') == tip['oid'])
 
 
 def current(run):
     live = request(f"actions/runs/{run['id']}")
-    require(all(live[k] == run[k] for k in ('id', 'workflow_id', 'run_attempt', 'event', 'path',
+    require(all(live[k] == run[k] for k in ('id', 'workflow_id', 'run_attempt', 'created_at', 'event', 'path',
                                             'head_sha', 'head_branch', 'status', 'conclusion'))
             and live['head_repository']['id'] == run['head_repository']['id'], 'CI run changed')
+    # Reruns keep their original ID. A second push of a historical merge
+    # must not qualify just because it has the same associated PR.
+    history = request(f"actions/workflows/{run['workflow_id']}/runs?branch=main&event=push"
+                      f"&head_sha={run['head_sha']}&per_page=2")
+    require(history['total_count'] == 1 and len(history['workflow_runs']) == 1
+            and history['workflow_runs'][0]['id'] == run['id'], 'Ambiguous main update')
     result = subprocess.run(['gh', 'api', '--hostname', 'github.com', 'graphql', '-f', 'query=' + MERGE],
                             capture_output=True, check=True, timeout=20)
     data = json.loads(result.stdout)
@@ -137,8 +157,12 @@ class Store:
         put('index.html')
 
     def read(self):
-        etag = aws('cloudfront-keyvaluestore', 'describe-key-value-store', *self.kvs)['ETag']
+        def version():
+            return aws('cloudfront-keyvaluestore', 'describe-key-value-store', *self.kvs)['ETag']
+
+        etag = version()
         value = aws('cloudfront-keyvaluestore', 'get-key', *self.kvs, '--key', 'release')['Value']
+        require(etag == version(), 'Route changed during read')
         return etag, json.loads(value)
 
     def change(self, tag, value):
@@ -154,8 +178,12 @@ def probe(files):
         try:
             conn.request('GET', path)
             response = conn.getresponse()
+            mime = response.getheader('Content-Type', '').split(';', 1)[0].strip().lower()
+            directives = re.split(r'[,\s]+', response.getheader('X-Robots-Tag', '').lower())
+            # The production edge must also add HTTP noindex to the handoff.
             if (response.status != 200 or response.read(len(files[key]) + 1) != files[key]
-                    or ('noindex' in response.getheader('X-Robots-Tag', '').lower()) != (key == 'get-mac.html')):
+                    or mime != MIME[key.rsplit('.', 1)[1]]
+                    or ('noindex' in directives) != (key == 'get-mac.html')):
                 return False
         finally:
             conn.close()
@@ -178,29 +206,28 @@ def verify(files):
 
 def deploy(store, run, rev, files):
     require(revision(rev).split('-')[0] == run['head_sha'], 'Wrong release')
-    etag, state = store.read()
-    previous = state['live']
-    require(previous == 'origin' or revision(previous), 'Unexpected release state')
-    # A cancelled trial cannot be mistaken for a verified release. Fence its
-    # old ETag even if the interrupted worker has not returned from a write.
-    if 'trial' in state:
-        etag = store.change(etag, {'live': previous})
-    files['index.html'] += marker(rev)
+    etag, stable = routes.recover(store)
+    files = {**files, 'index.html': files['index.html'] + marker(rev)}
     store.stage(rev, files)
     current(run)
-    trial = {'live': previous, 'trial': rev, 'until': int(time.time()) + 300}
-    # A temporary route expires at the edge even if the runner is killed.
-    trial_tag = store.change(etag, trial)
+    trial_tag, trial = routes.activate(store, etag, stable, rev, lambda: current(run))
     try:
         verify(files)
         current(run)
         require(time.time() < trial['until'] - 45, 'Trial nearly expired')
-        tag = store.change(trial_tag, {'live': rev, 'previous': previous})
     except Exception:
-        # A concurrent change (including manual rollback) wins, never overwrite it.
-        store.change(trial_tag, {'live': previous})
+        routes.restore(store, trial_tag, stable)
         raise
-    require(store.read() == (tag, {'live': rev, 'previous': previous}), 'Confirm route before retrying')
+    confirmed = {'live': rev, 'previous': stable['live']}
+    tag = routes.confirm(store, trial_tag, stable, trial, confirmed)
+    # GitHub and the route store cannot commit atomically. Check both sides
+    # of the write, reverting only our own version if main moved in flight.
+    try:
+        current(run)
+    except Exception:
+        routes.restore(store, tag, stable)
+        raise
+    require(store.read() == (tag, confirmed), 'Confirm route before retrying')
     print('Verified website release:', rev)
 
 
