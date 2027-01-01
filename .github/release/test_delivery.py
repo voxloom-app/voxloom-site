@@ -1,9 +1,12 @@
 """Offline checks for the production HTTP and storage boundaries."""
 import base64
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 from unittest.mock import Mock, patch
 
@@ -100,6 +103,39 @@ class Storage(unittest.TestCase):
             p.Store().read()
 
     @patch.object(p, 'aws')
+    def test_confirmation_mixed_read_reconciles_exact_release(self, aws):
+        trial = {'live': 'origin', 'trial': REV, 'until': 123}
+        confirmed = {'live': REV, 'previous': 'origin'}
+        versions = iter(['before', 'after', 'after', 'after'])
+        records = iter([trial, confirmed])
+
+        def command(service, action, *args):
+            if action == 'put-key':
+                self.assertEqual(args[args.index('--if-match') + 1], 'before')
+                raise TimeoutError
+            if action == 'describe-key-value-store':
+                return {'ETag': next(versions)}
+            self.assertEqual(action, 'get-key')
+            return {'Value': json.dumps(next(records))}
+
+        aws.side_effect = command
+        tag = p.routes.confirm(p.Store(), 'before', {'live': 'origin'}, confirmed)
+        self.assertEqual(tag, 'after')
+
+    def test_unavailable_confirmation_is_bounded_and_fenced_first(self):
+        store = Mock()
+        store.change.side_effect = TimeoutError
+        store.read.side_effect = RuntimeError('Route changed during read')
+        stable = {'live': 'origin'}
+        confirmed = {'live': REV, 'previous': 'origin'}
+        with self.assertRaises(RuntimeError):
+            p.routes.confirm(store, 'trial-version', stable, confirmed)
+        self.assertEqual([call.args for call in store.change.call_args_list], [
+            ('trial-version', confirmed), ('trial-version', stable), ('trial-version', stable)])
+        self.assertEqual(store.read.call_count, 2)
+        self.assertEqual([c[0] for c in store.mock_calls], ['change', 'change', 'change', 'read', 'read'])
+
+    @patch.object(p, 'aws')
     def test_route_write_is_conditional(self, aws):
         aws.return_value = {'ETag': 'new'}
         state = {'live': REV, 'previous': 'origin'}
@@ -109,3 +145,27 @@ class Storage(unittest.TestCase):
         self.assertEqual(args[args.index('--key') + 1], 'release')
         self.assertEqual(args[args.index('--if-match') + 1], 'old')
         self.assertEqual(json.loads(args[args.index('--value') + 1]), state)
+
+
+class Diagnostics(unittest.TestCase):
+    def test_missing_event_exits_with_only_a_safe_phase(self):
+        result = subprocess.run([sys.executable, '-IB', p.__file__, 'check'],
+                                env={}, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, '')
+        self.assertEqual(result.stderr, 'Website deployment failed during source and merge verification.\n')
+
+    def test_failure_phases_never_print_external_error_text(self):
+        for operation, label in [('stage', 'staging'), ('verify', 'live verification'),
+                                 ('confirm', 'confirmation'), ('recover', 'route recovery')]:
+            with self.subTest(operation=operation), patch.object(sys, 'stderr', io.StringIO()) as log, \
+                    patch.object(p, 'current'), patch.object(p, 'verify') as verify, \
+                    patch.object(p.routes, 'confirm') as confirm, patch.object(p.routes, 'recover') as recover:
+                store = Mock()
+                recover.return_value = ('start', {'live': 'origin'})
+                store.change.return_value = 'next'
+                calls = {'stage': store.stage, 'verify': verify, 'confirm': confirm, 'recover': recover}
+                calls[operation].side_effect = RuntimeError('PRIVATE-API-RESPONSE')
+                with self.assertRaises(RuntimeError):
+                    p.deploy(store, {'head_sha': 'a' * 40}, REV, {'index.html': b'home'})
+                self.assertEqual(log.getvalue(), f'Website deployment failed during {label}.\n')

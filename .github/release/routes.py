@@ -1,4 +1,5 @@
 """Conditional transitions for a single serialized production publisher."""
+import subprocess
 import time
 
 from delivery import revision
@@ -14,16 +15,24 @@ def stable_record(state):
     return stable
 
 
+def readback(store):
+    """Retry an interrupted observation once, never initial acquisition."""
+    try:
+        return store.read()
+    except (RuntimeError, OSError, subprocess.SubprocessError):
+        # The route may have advanced between the two version checks.
+        return store.read()
+
+
 def restore(store, tag, stable):
-    """Never acquire a fresh tag to overwrite a competing decision."""
+    """Only a successful conditional write grants the next version."""
     try:
         return store.change(tag, stable)
     except Exception:
-        # A lost reply is not a failed write. Require an advanced version.
-        observed, state = store.read()
-        if observed != tag and state == stable:
-            return observed
-        raise
+        # Retry once with the ORIGINAL tag. Identical stable bytes might be
+        # an operator's rollback, not our lost reply. In either case, stop
+        # rather than acquiring that writer's version for another trial.
+        return store.change(tag, stable)
 
 
 def cancel_pending(store, tag, stable, rev):
@@ -34,7 +43,7 @@ def cancel_pending(store, tag, stable, rev):
     except Exception:
         # The matching trial may have won the race with that fence. There
         # can only be one such transition per unique publisher attempt.
-        observed, state = store.read()
+        observed, state = readback(store)
         if (observed == tag or state.get('trial') != rev or 'until' not in state
                 or state != dict(stable, trial=rev, until=state['until'])):
             raise
@@ -67,18 +76,18 @@ def activate(store, tag, stable, rev, check):
         raise
 
 
-def confirm(store, tag, stable, trial, confirmed):
+def confirm(store, tag, stable, confirmed):
     try:
         return store.change(tag, confirmed)
     except Exception:
-        # Fence a late confirmation by reverting only our own trial. If the
-        # confirmation already committed, reconcile it instead of undoing it.
-        observed, state = store.read()
-        if (observed, state) == (tag, trial):
-            try:
-                restore(store, tag, stable)
-            except Exception:
-                observed, state = store.read()
-        if observed != tag and state == confirmed:
-            return observed
+        # Fence the outstanding confirmation before relying on any read.
+        # If it won, its unique release ID must match and the caller still
+        # has to recheck main. Never undo a different operator decision.
+        try:
+            restore(store, tag, stable)
+        except Exception:
+            observed, state = readback(store)
+            if observed != tag and state == confirmed:
+                return observed
+            raise
         raise

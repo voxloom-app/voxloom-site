@@ -135,6 +135,7 @@ class Promotion(unittest.TestCase):
         self.files = {'index.html': b'home', 'home.css': b'new'}
         self.check = patch.object(p, 'current').start()
         self.verify = patch.object(p, 'verify').start()
+        self.log = patch.object(sys, 'stderr', new_callable=io.StringIO).start()
         self.addCleanup(patch.stopall)
 
     def run_deploy(self):
@@ -240,6 +241,117 @@ class Promotion(unittest.TestCase):
             change(*delayed.pop())
         self.assertEqual(self.store.state, {'live': 'origin'})
 
+    def supersede_after_confirmation(self, run):
+        if self.store.state['live'] == REV:
+            raise RuntimeError('Superseded')
+
+    def test_confirmation_lands_during_readback_then_main_changes(self):
+        read = self.store.read
+        self.lose_reply('live')
+        mixed = []
+
+        def racing_read():
+            if self.store.state['live'] == REV and not mixed:
+                mixed.append(True)
+                raise RuntimeError('Route changed during read')
+            return read()
+
+        self.store.read = racing_read
+        self.check.side_effect = self.supersede_after_confirmation
+        with self.assertRaisesRegex(RuntimeError, 'Superseded'):
+            self.run_deploy()
+        self.assertTrue(mixed)
+        self.assertEqual(self.store.state, {'live': 'origin'})
+
+    def test_operator_wins_during_confirmation_readback_retry(self):
+        operator = {'live': NEXT + '-2-1'}
+        read = self.store.read
+        self.lose_reply('live')
+
+        def racing_read():
+            if self.store.state['live'] == REV:
+                self.store.change(self.store.tag, operator)
+                raise RuntimeError('Route changed during read')
+            return read()
+
+        self.store.read = racing_read
+        with self.assertRaises(RuntimeError):
+            self.run_deploy()
+        self.assertEqual(self.store.state, operator)
+        self.assertIn('failed during confirmation.', self.log.getvalue())
+
+    def test_failed_post_confirmation_rollback_retries_original_version(self):
+        change = self.store.change
+        tags = []
+
+        def write(tag, state):
+            if self.store.state['live'] == REV:
+                tags.append(tag)
+                if len(tags) == 1:
+                    raise TimeoutError
+            return change(tag, state)
+
+        self.store.change = write
+        self.check.side_effect = self.supersede_after_confirmation
+        with self.assertRaisesRegex(RuntimeError, 'Superseded'):
+            self.run_deploy()
+        self.assertEqual(len(tags), 2)
+        self.assertEqual(tags[0], tags[1])
+        self.assertEqual(self.store.state, {'live': 'origin'})
+
+    def test_operator_action_between_rollback_attempts_wins(self):
+        change = self.store.change
+        operator = {'live': NEXT + '-49-2'}
+
+        def write(tag, state):
+            if self.store.state['live'] == REV:
+                change(tag, operator)
+                raise TimeoutError
+            return change(tag, state)
+
+        self.store.change = write
+        self.check.side_effect = self.supersede_after_confirmation
+        with self.assertRaises(RuntimeError):
+            self.run_deploy()
+        self.assertEqual(self.store.state, operator)
+        self.assertIn('failed during post-confirmation rollback.', self.log.getvalue())
+
+    def test_same_state_operator_rollback_never_authorizes_a_new_trial(self):
+        previous = NEXT + '-12-1'
+        for intent in ({'pending': previous}, {'trial': previous, 'until': 1}):
+            with self.subTest(intent=intent):
+                self.store = Store()
+                stable = {'live': NEXT + '-11-1', 'previous': 'origin'}
+                self.store.state = dict(stable, **intent)
+                change = self.store.change
+
+                def race(tag, state):
+                    if self.store.tag == 1:
+                        change(tag, stable)  # Operator wins with identical bytes.
+                    return change(tag, state)
+
+                self.store.change = race
+                with self.assertRaises(RuntimeError):
+                    self.run_deploy()
+                self.assertEqual(self.store.changes, [stable])
+                self.assertFalse(hasattr(self.store, 'staged'))
+
+    def test_lost_recovery_reply_does_not_grant_a_new_version(self):
+        self.store.state = {'live': 'origin', 'trial': NEXT + '-4-1', 'until': 1}
+        change = self.store.change
+
+        def lose_reply(tag, state):
+            saved = change(tag, state)
+            if state == {'live': 'origin'}:
+                raise TimeoutError
+            return saved
+
+        self.store.change = lose_reply
+        with self.assertRaises((RuntimeError, TimeoutError)):
+            self.run_deploy()
+        self.assertEqual(self.store.changes, [{'live': 'origin'}])
+        self.assertFalse(hasattr(self.store, 'staged'))
+
     def test_failed_or_interrupted_release_keeps_previous_target(self):
         stable = {'live': NEXT + '-9-2', 'previous': 'origin'}
         self.store.state = stable.copy()
@@ -335,11 +447,7 @@ class Promotion(unittest.TestCase):
         self.assertEqual(self.store.state, rollback)
 
     def test_main_changes_while_confirmation_is_in_flight(self):
-        def check(run):
-            if self.store.state['live'] == REV:
-                raise RuntimeError('Superseded')
-
-        self.check.side_effect = check
+        self.check.side_effect = self.supersede_after_confirmation
         with self.assertRaises(RuntimeError):
             self.run_deploy()
         self.assertEqual(self.store.state, {'live': 'origin'})

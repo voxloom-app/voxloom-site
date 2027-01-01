@@ -1,6 +1,7 @@
 """Promote an already tested website. Never build or extract an artifact here."""
 import base64
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime
 import hashlib
 import http.client
@@ -204,48 +205,73 @@ def verify(files):
     raise RuntimeError('Live verification failed')
 
 
-def deploy(store, run, rev, files):
-    require(revision(rev).split('-')[0] == run['head_sha'], 'Wrong release')
-    etag, stable = routes.recover(store)
-    files = {**files, 'index.html': files['index.html'] + marker(rev)}
-    store.stage(rev, files)
-    current(run)
-    trial_tag, trial = routes.activate(store, etag, stable, rev, lambda: current(run))
+@contextmanager
+def phase(label):
+    # Only fixed labels belong in public logs. API errors can contain signed
+    # URLs, command arguments and private infrastructure identifiers.
     try:
-        verify(files)
-        current(run)
-        require(time.time() < trial['until'] - 45, 'Trial nearly expired')
+        yield
     except Exception:
-        routes.restore(store, trial_tag, stable)
+        print('Website deployment failed during ' + label + '.', file=sys.stderr)
+        raise
+
+
+def deploy(store, run, rev, files):
+    with phase('route recovery'):
+        require(revision(rev).split('-')[0] == run['head_sha'], 'Wrong release')
+        etag, stable = routes.recover(store)
+    with phase('staging'):
+        files = {**files, 'index.html': files['index.html'] + marker(rev)}
+        store.stage(rev, files)
+    with phase('pre-trial provenance check'):
+        current(run)
+    with phase('trial activation'):
+        trial_tag, trial = routes.activate(store, etag, stable, rev, lambda: current(run))
+    try:
+        with phase('live verification'):
+            verify(files)
+        with phase('pre-confirmation check'):
+            current(run)
+            require(time.time() < trial['until'] - 45, 'Trial nearly expired')
+    except Exception:
+        with phase('trial rollback'):
+            routes.restore(store, trial_tag, stable)
         raise
     confirmed = {'live': rev, 'previous': stable['live']}
-    tag = routes.confirm(store, trial_tag, stable, trial, confirmed)
+    with phase('confirmation'):
+        tag = routes.confirm(store, trial_tag, stable, confirmed)
     # GitHub and the route store cannot commit atomically. Check both sides
     # of the write, reverting only our own version if main moved in flight.
     try:
-        current(run)
+        with phase('post-confirmation provenance check'):
+            current(run)
     except Exception:
-        routes.restore(store, tag, stable)
+        with phase('post-confirmation rollback'):
+            routes.restore(store, tag, stable)
         raise
-    require(store.read() == (tag, confirmed), 'Confirm route before retrying')
+    with phase('final route readback'):
+        require(routes.readback(store) == (tag, confirmed), 'Confirm route before retrying')
     print('Verified website release:', rev)
 
 
 def main():
-    event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())
-    run = source(event, os.environ)
-    current(run)
+    with phase('source and merge verification'):
+        event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())
+        run = source(event, os.environ)
+        current(run)
     if sys.argv[1:] == ['check']:
         return
-    require(sys.argv[1:] == ['publish'], 'Unknown operation')
-    rev = revision(f"{run['head_sha']}-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}")
-    deploy(Store(), run, rev, artifact(run))
+    with phase('production configuration'):
+        require(sys.argv[1:] == ['publish'], 'Unknown operation')
+        rev = revision(f"{run['head_sha']}-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}")
+        store = Store()
+    with phase('artifact verification'):
+        files = artifact(run)
+    deploy(store, run, rev, files)
 
 
 if __name__ == '__main__':
     try:
         main()
-    except Exception as exc:
-        # Raw API errors can include signed URLs or infrastructure identifiers.
-        print('Website deployment stopped:', type(exc).__name__, file=sys.stderr)
+    except Exception:
         sys.exit(1)
