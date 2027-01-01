@@ -10,6 +10,16 @@
 .edition { display:flex; align-items:center; gap:.8em; font:650 11px/1.4 var(--mono); letter-spacing:.09em; text-transform:uppercase }
 .level-mark { height:19px; width:20px; display:inline-block; flex:none; background:linear-gradient(currentColor,currentColor) left center/3px 45%,linear-gradient(currentColor,currentColor) 33% center/3px 85%,linear-gradient(currentColor,currentColor) 66% center/3px 100%,linear-gradient(currentColor,currentColor) right center/3px 60%; background-repeat:no-repeat }
 
+body::before {
+  content:"Preview test";
+  display:block;
+  padding:8px 16px;
+  background:var(--cyan);
+  color:var(--ink);
+  font:700 13px/1.4 var(--mono);
+  text-align:center;
+}
+
 /* Hero */
 .studio { isolation:isolate; position:relative; overflow:clip; background:var(--ink); color:var(--white) }
 .studio::before { content:""; position:absolute; z-index:-1; inset:0; background:radial-gradient(ellipse 58% 46% at 50% 86%,#163020 0%,#0d1b13 48%,transparent 100%),radial-gradient(ellipse 30% 40% at 12% 18%,#111d16,transparent) }
