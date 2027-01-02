@@ -1,0 +1,57 @@
+name: Site production
+
+on:
+  workflow_run:
+    workflows: [Site checks]
+    branches: [main]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'voxloom-app/voxloom-site' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_sha == github.sha &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    concurrency:
+      group: site-production-writes
+      queue: max
+    environment:
+      name: site-production
+      deployment: false
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require an actual PR merge at the current main tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IB .github/release/publish.py check
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.PRODUCTION_ROLE }}
+          role-session-name: site-${{ github.run_id }}
+          role-duration-seconds: 900
+          aws-region: us-east-2
+          mask-aws-account-id: true
+      - name: Stage, verify and promote the checked artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCTION_BUCKET: ${{ secrets.PRODUCTION_BUCKET }}
+          PRODUCTION_ROUTES: ${{ secrets.PRODUCTION_ROUTES }}
+          PRODUCTION_PREFIX: ${{ secrets.PRODUCTION_PREFIX }}
+        run: python3 -IB .github/release/publish.py publish
